@@ -42,3 +42,7 @@ Pong replaces Air Hockey; Minesweeper replaces Color Sort. Exclude Paper Wings, 
 
 ## Art direction refinement
 No Palestinian flags, monuments or political imagery in the UI. Preserve approved NISHOM branding. Use red, green, ivory and charcoal organically inside games, never arranged as flags. Fruit Slash: watermelon should comprise approximately 50% of fruit spawns (excluding hazards), with polished slicing and juice effects. Talking Milo: exceptionally polished original cat, immaculate fur, expressive eyes, fluid animation, distinctive personality; avoid generic emoji artwork. Keep assets lightweight and offline.
+
+
+## Latest approved catalogue and interface
+Replace Asteroid Assault with Bounce X, Perfect Toss with Area Capture, Cross Rush with Solitaire. Final 25: Snake X, Block Rush, Maze Munch, Flippy, Dino Run, Brick Barrage, Space Defender, Bounce X, Candy Pop, Bubble Blast, Merge Mania, Minesweeper, Sudoku, Balloon Blitz, Fruit Slash, Stack Up, Pin Master, Road Rush, Sky Hopper, Area Capture, Solitaire, Pong, Talking Milo, Poop Patrol, Mole Smash. Distinguish candy confectionery from translucent aquatic bubbles. Consumer UI: approved logo, midnight navy, three-column portrait tiles, favourites, recent games, search and categories; no progress statistics, flags or excessive neon. Prioritize implementation and QA over further catalogue changes.
