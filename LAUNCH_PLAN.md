@@ -54,3 +54,7 @@ Redesign consumer UI around warm charcoal, soft ivory, muted green/red and warm 
 
 ## Startup and catalogue music
 Original nostalgic arcade instrumental, warm 8/16-bit chiptune timbres, memorable NISHOM motif, mellow bass and soft percussion, seamless looping and smooth transitions into distinct game tracks. Avoid harsh treble and copying existing melodies. Respect persistent volume and mute settings; start audio after first permitted user interaction on browsers that block autoplay. Keep offline and lightweight.
+
+
+## Signature NISHOM Experience
+Overarching product design philosophy: recognizable visual identity and original signature sound, visual comfort, precise responsive gameplay, simplicity, offline freedom/privacy, and craftsmanship. Apply consistently from startup logo and musical motif through catalogue discovery, game-native UI, smooth transitions and preserved local preferences. Keep official tagline Classic. Timeless. Limitless. Treat these as design and QA criteria, not additional scope or a substitute for implementation.
