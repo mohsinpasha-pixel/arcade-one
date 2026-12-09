@@ -29,3 +29,7 @@ v0.22 development: initial UI styling, search, categories and shuffle; 12 inheri
 
 ## Final release directive — 10 December 2026
 The 25-game PWA is the definitive final PWA release, version 1.0. Prioritize completion, polish, offline reliability and mobile QA over incremental announcements. Preserve approved NISHOM branding; use subtle Palestinian-inspired interface accents: charcoal #141A18, ivory #F5F3ED, green #287653, red #B82E39 (proposed implementation palette). Retain comfortable individual game palettes. After verified PWA completion, the next product phase is a native Android 50-game edition, outside this release scope. Brick Barrage integration attempt was not committed because a physics test failed; resolve and verify before publishing. No claim of completed release until all 25 games and release gates pass.
+
+
+## Catalogue revision — quick casual gameplay
+Retain Sudoku. Defer Chess, Checkers, Tank Battle and Rush Hour to Android. Replace with Air Hockey, Mini Golf (instead of Highway Racer to avoid overlap with Road Rush), Asteroid Assault and Memory Match. This supersedes the earlier frozen catalogue for these four slots only. Keep total at 25. Prioritize immediate play, simple touch controls, short sessions, instant restart and replayability. Mini Golf is an assistant-selected refinement.
