@@ -58,3 +58,7 @@ Original nostalgic arcade instrumental, warm 8/16-bit chiptune timbres, memorabl
 
 ## Signature NISHOM Experience
 Overarching product design philosophy: recognizable visual identity and original signature sound, visual comfort, precise responsive gameplay, simplicity, offline freedom/privacy, and craftsmanship. Apply consistently from startup logo and musical motif through catalogue discovery, game-native UI, smooth transitions and preserved local preferences. Keep official tagline Classic. Timeless. Limitless. Treat these as design and QA criteria, not additional scope or a substitute for implementation.
+
+
+## Play-and-forget and nostalgic audio
+No backup/restore, cloud sync, accounts, recovery, saved campaigns or complex progression. Retain only lightweight local preferences and high scores. Game-specific original sound synthesis should evoke the relevant classic era: monophonic Snake beeps, falling-block rotation/clear tones, maze munching, retro space laser pulses, bouncing/spring tones, brick impacts, minimalist Pong blips, candy chimes, hollow bubble pops, fruit slicing and natural feline sounds. Avoid copying proprietary recordings or recognizable copyrighted melodies. Respect volume/mute and offline operation.
