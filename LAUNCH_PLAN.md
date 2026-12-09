@@ -1,0 +1,24 @@
+# NISHOM™ ARCADE ONE
+Classic. Timeless. Limitless.
+
+## Frozen v1.0 catalogue
+
+Arcade: Snake X, Block Rush, Maze Munch, Flippy, Dino Run, Brick Barrage, Space Defender, Tank Battle.
+
+Puzzle and strategy: Candy Pop, Bubble Blast, Merge Mania, Color Sort, Rush Hour, Sudoku, Chess, Checkers.
+
+Skill and physics: Balloon Blitz (archery), Fruit Slash, Stack Up, Pin Master, Road Rush, Paper Wings.
+
+Casual: Talking Milo, Poop Patrol, Mole Smash.
+
+## Release gates
+- Single player, offline core gameplay, no mandatory account or ads.
+- Original artwork and audio; approved geometric NISHOM branding.
+- Modular game lifecycle, fixed timestep where appropriate, responsive touch and keyboard input.
+- Test every game on mobile, including pause/resume, restart, interruption, offline reload, and local records.
+- Microphone only on explicit activation in Talking Milo; local recording.
+- Target 60 FPS on supported devices; measure rather than assume.
+- Keep main stable until reviewed and tested. No extra games before v1.0.
+
+## Current state
+v0.22 development: initial UI styling, search, categories and shuffle; 12 inherited playable games. Exact logo asset, game redesigns, remaining 13 games, native packaging and runtime QA pending.
