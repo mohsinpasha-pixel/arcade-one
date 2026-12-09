@@ -25,3 +25,7 @@ v0.22 development: initial UI styling, search, categories and shuffle; 12 inheri
 
 ## Progress log
 - v0.23: Integrated fixed-step runtime into all legacy interval-driven game loops, retaining original simulation rates. Hidden documents and paused/dead games skip simulation. Both inline scripts parsed successfully; deterministic 30/60/120 Hz timing assertions passed in JS. Browser gameplay and lifecycle regression testing pending; beta not promoted. Runtime currently embedded for offline compatibility; module bundling and deduplication pending.
+
+
+## Final release directive — 10 December 2026
+The 25-game PWA is the definitive final PWA release, version 1.0. Prioritize completion, polish, offline reliability and mobile QA over incremental announcements. Preserve approved NISHOM branding; use subtle Palestinian-inspired interface accents: charcoal #141A18, ivory #F5F3ED, green #287653, red #B82E39 (proposed implementation palette). Retain comfortable individual game palettes. After verified PWA completion, the next product phase is a native Android 50-game edition, outside this release scope. Brick Barrage integration attempt was not committed because a physics test failed; resolve and verify before publishing. No claim of completed release until all 25 games and release gates pass.
