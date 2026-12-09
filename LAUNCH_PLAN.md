@@ -22,3 +22,6 @@ Casual: Talking Milo, Poop Patrol, Mole Smash.
 
 ## Current state
 v0.22 development: initial UI styling, search, categories and shuffle; 12 inherited playable games. Exact logo asset, game redesigns, remaining 13 games, native packaging and runtime QA pending.
+
+## Progress log
+- v0.23: Integrated fixed-step runtime into all legacy interval-driven game loops, retaining original simulation rates. Hidden documents and paused/dead games skip simulation. Both inline scripts parsed successfully; deterministic 30/60/120 Hz timing assertions passed in JS. Browser gameplay and lifecycle regression testing pending; beta not promoted. Runtime currently embedded for offline compatibility; module bundling and deduplication pending.
