@@ -50,3 +50,7 @@ Replace Asteroid Assault with Bounce X, Perfect Toss with Area Capture, Cross Ru
 
 ## Comfort-first UI and audio requirements
 Redesign consumer UI around warm charcoal, soft ivory, muted green/red and warm accent colours; avoid harsh blue/cyan, cold white, excessive saturation and flashing. Preserve approved logo. Maintain readable contrast, distinct shapes/patterns in colour puzzles, and game-specific palettes. Do not claim zero blue-light emission or medical benefits. Global persistent volume slider 0–100%, zero mutes; accessible in game without leaving gameplay. Separate music/effects sliders where useful. Integrate ready, pause, game over, level completion, errors and restart controls into game-native layout/art direction rather than generic popup boxes. Preserve necessary OS permission dialogs. Test mobile readability and controls. No new games.
+
+
+## Startup and catalogue music
+Original nostalgic arcade instrumental, warm 8/16-bit chiptune timbres, memorable NISHOM motif, mellow bass and soft percussion, seamless looping and smooth transitions into distinct game tracks. Avoid harsh treble and copying existing melodies. Respect persistent volume and mute settings; start audio after first permitted user interaction on browsers that block autoplay. Keep offline and lightweight.
