@@ -69,3 +69,6 @@ Primary audience children; encourage active enjoyable engagement rather than pas
 
 
 Bird Rescue supersedes Poop Patrol in the 25-game catalogue. Remove old gameplay from release; implement controlled flight, chick pickup and return to nests, gentle natural environments, short rescue levels, original bird artwork and sounds. Distinguish from Flippy obstacle avoidance. Child-first content.
+
+## Mandatory touch release gate
+Use game-specific touch controls, pointer capture and cancellation, canvas coordinate scaling, input buffering for directional games, swept collision for slicing, direct paddle tracking, aim preview for projectile games, generous hit targets (44–48 CSS px where practical), no accidental page scrolling during play, no stuck input after interruption, keyboard alternatives where applicable. Test on Android and iOS portrait, different screen sizes, rapid gestures, multitouch interruptions, pause/resume and 40% default speed. Target next-frame input response at 60 FPS on capable devices; measure rather than claim. Progression: accessible levels without compulsory grinding, easy opening stages, varied layouts and objectives rather than speed alone.
