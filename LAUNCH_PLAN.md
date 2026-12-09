@@ -38,3 +38,7 @@ Retain Sudoku. Defer Chess, Checkers, Tank Battle and Rush Hour to Android. Repl
 ## Final approved PWA catalogue — supersedes earlier lists
 25 games: Snake X, Block Rush, Maze Munch, Flippy, Dino Run, Brick Barrage, Space Defender, Asteroid Assault, Candy Pop, Bubble Blast, Merge Mania, Minesweeper, Sudoku, Balloon Blitz, Fruit Slash, Stack Up, Pin Master, Road Rush, Sky Hopper, Cross Rush, Perfect Toss, Pong, Talking Milo, Poop Patrol, Mole Smash.
 Pong replaces Air Hockey; Minesweeper replaces Color Sort. Exclude Paper Wings, Mountain Drive and Sling Shot. Preserve existing integrated games. Prioritize distinct lightweight casual mechanics; defer graphics-heavy titles to native edition. No further catalogue expansion.
+
+
+## Art direction refinement
+No Palestinian flags, monuments or political imagery in the UI. Preserve approved NISHOM branding. Use red, green, ivory and charcoal organically inside games, never arranged as flags. Fruit Slash: watermelon should comprise approximately 50% of fruit spawns (excluding hazards), with polished slicing and juice effects. Talking Milo: exceptionally polished original cat, immaculate fur, expressive eyes, fluid animation, distinctive personality; avoid generic emoji artwork. Keep assets lightweight and offline.
