@@ -9,7 +9,7 @@ Puzzle and strategy: Candy Pop, Bubble Blast, Merge Mania, Color Sort, Rush Hour
 
 Skill and physics: Balloon Blitz (archery), Fruit Slash, Stack Up, Pin Master, Road Rush, Paper Wings.
 
-Casual: Talking Milo, Poop Patrol, Mole Smash.
+Casual: Talking Milo, Bird Rescue, Mole Smash.
 
 ## Release gates
 - Single player, offline core gameplay, no mandatory account or ads.
@@ -36,7 +36,7 @@ Retain Sudoku. Defer Chess, Checkers, Tank Battle and Rush Hour to Android. Repl
 
 
 ## Final approved PWA catalogue — supersedes earlier lists
-25 games: Snake X, Block Rush, Maze Munch, Flippy, Dino Run, Brick Barrage, Space Defender, Asteroid Assault, Candy Pop, Bubble Blast, Merge Mania, Minesweeper, Sudoku, Balloon Blitz, Fruit Slash, Stack Up, Pin Master, Road Rush, Sky Hopper, Cross Rush, Perfect Toss, Pong, Talking Milo, Poop Patrol, Mole Smash.
+25 games: Snake X, Block Rush, Maze Munch, Flippy, Dino Run, Brick Barrage, Space Defender, Asteroid Assault, Candy Pop, Bubble Blast, Merge Mania, Minesweeper, Sudoku, Balloon Blitz, Fruit Slash, Stack Up, Pin Master, Road Rush, Sky Hopper, Cross Rush, Perfect Toss, Pong, Talking Milo, Bird Rescue, Mole Smash.
 Pong replaces Air Hockey; Minesweeper replaces Color Sort. Exclude Paper Wings, Mountain Drive and Sling Shot. Preserve existing integrated games. Prioritize distinct lightweight casual mechanics; defer graphics-heavy titles to native edition. No further catalogue expansion.
 
 
@@ -45,7 +45,7 @@ No Palestinian flags, monuments or political imagery in the UI. Preserve approve
 
 
 ## Latest approved catalogue and interface
-Replace Asteroid Assault with Bounce X, Perfect Toss with Area Capture, Cross Rush with Solitaire. Final 25: Snake X, Block Rush, Maze Munch, Flippy, Dino Run, Brick Barrage, Space Defender, Bounce X, Candy Pop, Bubble Blast, Merge Mania, Minesweeper, Sudoku, Balloon Blitz, Fruit Slash, Stack Up, Pin Master, Road Rush, Sky Hopper, Area Capture, Solitaire, Pong, Talking Milo, Poop Patrol, Mole Smash. Distinguish candy confectionery from translucent aquatic bubbles. Consumer UI: approved logo, midnight navy, three-column portrait tiles, favourites, recent games, search and categories; no progress statistics, flags or excessive neon. Prioritize implementation and QA over further catalogue changes.
+Replace Asteroid Assault with Bounce X, Perfect Toss with Area Capture, Cross Rush with Solitaire. Final 25: Snake X, Block Rush, Maze Munch, Flippy, Dino Run, Brick Barrage, Space Defender, Bounce X, Candy Pop, Bubble Blast, Merge Mania, Minesweeper, Sudoku, Balloon Blitz, Fruit Slash, Stack Up, Pin Master, Road Rush, Sky Hopper, Area Capture, Solitaire, Pong, Talking Milo, Bird Rescue, Mole Smash. Distinguish candy confectionery from translucent aquatic bubbles. Consumer UI: approved logo, midnight navy, three-column portrait tiles, favourites, recent games, search and categories; no progress statistics, flags or excessive neon. Prioritize implementation and QA over further catalogue changes.
 
 
 ## Comfort-first UI and audio requirements
@@ -66,3 +66,6 @@ No backup/restore, cloud sync, accounts, recovery, saved campaigns or complex pr
 
 ## Child-first product purpose
 Primary audience children; encourage active enjoyable engagement rather than passive binge-video consumption, without replacing it with compulsive gaming. Natural stopping points, age-appropriate content, no ads or purchases at present, no manipulative streaks or rewards, no stranger communication, minimal data, no graphic violence or inappropriate language. Signature NISHOM Experience is internal cross-product doctrine, not consumer-facing copy. Portfolio first; future monetization requires separate approval and child-safety review. Review Talking Milo microphone feature for child privacy; prefer bundled original cat sounds and no recording by default, pending explicit decision.
+
+
+Bird Rescue supersedes Poop Patrol in the 25-game catalogue. Remove old gameplay from release; implement controlled flight, chick pickup and return to nests, gentle natural environments, short rescue levels, original bird artwork and sounds. Distinguish from Flippy obstacle avoidance. Child-first content.
