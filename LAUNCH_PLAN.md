@@ -62,3 +62,7 @@ Overarching product design philosophy: recognizable visual identity and original
 
 ## Play-and-forget and nostalgic audio
 No backup/restore, cloud sync, accounts, recovery, saved campaigns or complex progression. Retain only lightweight local preferences and high scores. Game-specific original sound synthesis should evoke the relevant classic era: monophonic Snake beeps, falling-block rotation/clear tones, maze munching, retro space laser pulses, bouncing/spring tones, brick impacts, minimalist Pong blips, candy chimes, hollow bubble pops, fruit slicing and natural feline sounds. Avoid copying proprietary recordings or recognizable copyrighted melodies. Respect volume/mute and offline operation.
+
+
+## Child-first product purpose
+Primary audience children; encourage active enjoyable engagement rather than passive binge-video consumption, without replacing it with compulsive gaming. Natural stopping points, age-appropriate content, no ads or purchases at present, no manipulative streaks or rewards, no stranger communication, minimal data, no graphic violence or inappropriate language. Signature NISHOM Experience is internal cross-product doctrine, not consumer-facing copy. Portfolio first; future monetization requires separate approval and child-safety review. Review Talking Milo microphone feature for child privacy; prefer bundled original cat sounds and no recording by default, pending explicit decision.
