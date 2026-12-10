@@ -2,3 +2,12 @@
 @media(max-width:350px){.modular-stage{padding:6px}.puzzle-grid{gap:2px}}
 
 .action-canvas{display:block;width:auto;max-width:100%;height:auto;max-height:48dvh;margin:auto;touch-action:none;border-radius:9px}.solitaire-top,.solitaire-table{display:grid;gap:3px;grid-template-columns:repeat(7,minmax(0,1fr));align-items:start}.solitaire-top{grid-template-columns:repeat(6,minmax(0,1fr))}.solitaire-col{display:flex;flex-direction:column;min-width:0}.playing-card{display:block;width:100%;height:62px;min-height:44px;padding:2px!important;border:1px solid #9f9b82;border-radius:5px;background:#efe4cb;color:#374538;font-weight:800;font-size:clamp(12px,4vw,19px);text-align:left;position:relative;touch-action:manipulation}.playing-card.red-card{color:#a12f45}.playing-card.card-back{background:#6c806b;color:#e6d4b0}.playing-card.overlapping{margin-top:-12px}.playing-card.selected{outline:3px solid #d9a95f;outline-offset:-3px}.playing-card:disabled{opacity:1}
+
+
+/* Puzzle-specific surface art, with text and selection contrast retained. */
+.modular-stage[data-game=mines]{background:#35483c}
+.modular-stage[data-game=mines] .puzzle-cell:not(.open):not(.mine){box-shadow:inset 0 2px #ffffff29,inset 0 -2px #202b2540}
+.modular-stage[data-game=sudoku]{background:#514b3f}
+.modular-stage[data-game=sudoku] .puzzle-cell{box-shadow:inset 0 1px #fff5df70}
+.modular-stage[data-game=solitaire]{background:#364f40}
+.modular-stage[data-game=solitaire] .card-back{background:repeating-linear-gradient(45deg,#607860 0 6px,#526951 6px 12px);border:2px solid #d0be9a}

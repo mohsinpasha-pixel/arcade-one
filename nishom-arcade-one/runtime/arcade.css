@@ -4,3 +4,7 @@
 #home>label[for=gameSearch]{display:block;color:#e6dfca;font-weight:700}#gameSearch{display:block;min-height:44px}#filters{display:flex}#filters button{min-height:44px}header{flex-wrap:wrap;gap:8px}header .favourite{min-height:44px;padding:8px 12px;font-size:14px}header .favourite[aria-pressed=true]{background:#357353}
 #home .library-note{font-size:13px;line-height:1.5;color:#e3dac8}button:focus-visible,input:focus-visible{outline:3px solid #e1b15e;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Original title illustrations retain a three-column layout on mobile. */
+.tiles button .game-art{display:block;width:95%;height:72%;min-height:0;flex:1 1 0;object-fit:contain;pointer-events:none}
+.tiles button span{flex:0 0 auto;line-height:1.12;overflow-wrap:anywhere;font-size:clamp(11px,3.2vw,16px)}
