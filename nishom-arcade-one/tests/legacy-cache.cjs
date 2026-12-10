@@ -92,6 +92,7 @@ check(crypto.createHash('sha256').update(fs.readFileSync(path.join(root,'assets/
  check(await request(scope+'assets/brand-lockup.webp')==='assets/brand-lockup.webp','offline artwork');
  for(const f of fs.readdirSync(path.join(root,'assets/game-art')))check(await request(scope+'assets/game-art/'+f)==='assets/game-art/'+f,'offline game art '+f);
  check(await request(scope+'games/scene-art.js')==='games/scene-art.js','offline scene renderer');
+ check(await request(scope+'runtime/audio.js')==='runtime/audio.js','offline audio engine');
  check(await request('https://external.test/')===undefined,'out of scope not intercepted');
  console.log('PASS '+checks+' legacy lifecycle, physics, privacy, artwork and simulated cache assertions');
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -6,7 +6,7 @@ let bird={y:220,v:0},pipes=[{x:320,y:220,passed:false}],ready=false;function fli
 function draw(){const paused=api.paused();paintScene(g,300,480,'wing','#bce5f7');pipes.forEach(p=>{for(let [y,h] of [[0,p.y-76],[p.y+76,480-p.y-76]]){rect(p.x,y,48,h,'#27895b');rr(p.x-2,y===0?h-12:y,52,12,3,'#2b9d65');}});flippyArt(78,bird.y);
 api.metrics=['Gates '+score];}
 function step(){if(dead)return;if(!ready)return;tick++;bird.v+=.32;bird.y+=bird.v;for(let p of pipes){p.x-=2.4;if(p.x<70&&!p.passed){p.passed=true;points(1)}if(p.x<90&&p.x+48>66&&(bird.y-10<p.y-76||bird.y+10>p.y+76))end()}if(pipes.at(-1).x<145)pipes.push({x:320,y:110+Math.random()*260,passed:false});pipes=pipes.filter(p=>p.x>-50);if(bird.y<10||bird.y>470)end()}
-function act(k){if(dead)return;ready=true;bird.v=-5.5;}
+function act(k){if(dead)return;ready=true;bird.v=-5.5;tone(350);}
 function pointer(type,p,a){if(type==='down')act('up')}
 api.status='Ready — tap FLAP to begin.';
 api.control('FLAP','up');

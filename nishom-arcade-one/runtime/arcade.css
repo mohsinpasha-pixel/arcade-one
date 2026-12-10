@@ -8,3 +8,5 @@
 /* Original title illustrations retain a three-column layout on mobile. */
 .tiles button .game-art{display:block;width:95%;height:72%;min-height:0;flex:1 1 0;object-fit:contain;pointer-events:none}
 .tiles button span{flex:0 0 auto;line-height:1.12;overflow-wrap:anywhere;font-size:clamp(11px,3.2vw,16px)}
+.audio25 button{display:block;margin-top:12px;min-height:44px;padding:10px 14px;font-size:14px}
+.audio25 .audioStatus10{display:block;margin-top:6px;min-height:1.3em}

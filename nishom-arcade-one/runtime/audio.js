@@ -1,25 +1,117 @@
-/* Shared original offline soundtrack and sound preferences. */
-let soundOn=true,ac;
-// Original procedural arcade soundtrack; no external audio assets.
-const tracks9={home:[96,60,'triangle', [0,4,7,11,9,7,4,2]],snake:[124,57,'square',[0,3,7,10,7,3,5,2]],blocks:[132,57,'triangle',[0,2,3,7,5,3,2,0]],wing:[112,72,'sine',[0,4,7,9,7,4,2,4]],candy:[105,65,'sine',[0,7,4,9,7,12,9,4]],dino:[138,55,'triangle',[0,7,3,10,5,7,2,3]],maze:[116,62,'triangle',[0,1,5,7,8,7,5,1]],balloon:[126,65,'triangle',[0,4,7,12,9,7,4,2]],billu:[90,60,'sine',[0,4,7,4,9,7,2,4]],fruit:[145,62,'triangle',[0,2,5,7,9,7,5,2]],bubble:[82,60,'sine',[0,7,12,4,9,7,2,4]],mole:[142,67,'triangle',[0,4,2,7,4,9,7,2]]};
-let musicOn9=true,musicVol9=.8,fxVol9=.65,musicBus9=null,musicTimer9=null,next9=0,step9=0,key9='',voiceDuck9=0;
-function audio9(){try{ac ||= new (window.AudioContext||window.webkitAudioContext)();if(!musicBus9){musicBus9=ac.createGain();musicBus9.gain.value=0;musicBus9.connect(ac.destination)}return ac}catch(e){return null}}
-function note9(m,t,d,w,v){m=Number.isFinite(m)?Math.max(0,Math.min(127,m)):60;t=Number.isFinite(t)?Math.max(ac.currentTime,t):ac.currentTime;d=Number.isFinite(d)?Math.max(.03,d):.2;v=Number.isFinite(v)?Math.max(.001,Math.min(1,v)):.1;w=["sine","square","triangle","sawtooth"].includes(w)?w:"triangle";let o=ac.createOscillator(),a=ac.createGain();o.type=w;o.frequency.value=440*Math.pow(2,(m-69)/12);a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(v,t+.012);a.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(a);a.connect(musicBus9);o.start(t);o.stop(t+d+.02)}
-// Original mellow synth arrangements: extended harmony, syncopated bass, restrained lead.
-const harmony12=[[0,4,7,11],[9,12,16,19],[5,9,12,16],[7,11,14,17],[4,7,11,14],[9,12,16,19],[2,5,9,12],[7,11,14,17]];
-function schedule9(){if(!ac||ac.state!=='running')return;let k=$('home').style.display==='none'?mode:'home';if(!tracks9[k])k='home';let idx=Object.keys(tracks9).indexOf(k),bpm=tracks9[k][0],root=tracks9[k][1]-12,beat=60/bpm/2;if(k!==key9){key9=k;step9=0;next9=ac.currentTime+.035}else if(next9<ac.currentTime)next9=ac.currentTime+.035;musicBus9.gain.setTargetAtTime(musicOn9&&!document.hidden?musicVol9:0,ac.currentTime,.12);while(next9<ac.currentTime+.12){let i=step9%8,bar=Math.floor(step9/8)%8,ch=harmony12[(bar+(idx%3)*2)%8];let bass=root+ch[0]%12-12;if(i===0||i===4){for(let n of ch)note9(root+n,next9,beat*3.8,'sine',.035)}if([0,3,4,6].includes(i))note9(bass+(i===6?7:0),next9,beat*(i===0?2.5:1.3),'triangle',.105);if([1,4,7].includes(i)){let n=root+12+ch[(bar+i+idx)%4];note9(n,next9,beat*(i===1?2.4:1.5),'triangle',.045);note9(n+12,next9,beat*.8,'sine',.009)}if(i%2===0)note9(36,next9,.09,'sine',i===0||i===4?.065:.022);next9+=beat;step9++}}
-function audioStatus10(msg){document.querySelectorAll('.audioStatus10').forEach(e=>e.textContent=msg)}
-async function unlock9(){if(!audio9()){audioStatus10('Web Audio unavailable');return false}try{await ac.resume();if(ac.state!=='running'){audioStatus10('Audio blocked — tap Enable music');return false}if(!musicTimer9)musicTimer9=setInterval(()=>{try{schedule9()}catch(e){audioStatus10('Music error: '+e.message)}},25);schedule9();audioStatus10(musicOn9?'Audio running • music on':'Audio running • music off');return true}catch(e){audioStatus10('Audio blocked: '+e.message);return false}}
-function enableAudio10(){musicOn9=true;document.querySelectorAll('.musicToggle9').forEach(b=>b.textContent='Music on');unlock9()}
-async function testAudio10(){if(fxVol9===0||!await unlock9())return;let t=ac.currentTime;for(let [i,f] of [440,554,659].entries()){let o=ac.createOscillator(),a=ac.createGain();o.frequency.value=f;o.type='triangle';a.gain.setValueAtTime(.22*fxVol9,t+i*.22);a.gain.exponentialRampToValueAtTime(.001,t+i*.22+.2);o.connect(a);a.connect(ac.destination);o.start(t+i*.22);o.stop(t+i*.22+.21)}audioStatus10('Test: three audible notes')}
-window.addEventListener('pointerdown',()=>{if(!ac||ac.state!=='running')unlock9()});window.addEventListener('click',()=>{if(!ac||ac.state!=='running')unlock9()});window.addEventListener('keydown',()=>{if(!ac||ac.state!=='running')unlock9()});document.addEventListener('visibilitychange',()=>{if(ac&&musicBus9&&document.hidden)musicBus9.gain.setTargetAtTime(0,ac.currentTime,.03)});
-function toggleMusic9(){musicOn9=!musicOn9;document.querySelectorAll('.musicToggle9').forEach(b=>b.textContent=musicOn9?'Music on':'Music off');unlock9()}
-function volume9(kind,v){let n=Number(v)/100;n=Number.isFinite(n)?Math.max(0,Math.min(1,n)):.8;if(kind==='music')musicVol9=n;else fxVol9=n;document.querySelectorAll('.'+kind+'Vol9').forEach(e=>e.value=v)}
-const audioPrefs25={master:75,music:65,fx:75};try{const saved=JSON.parse(localStorage.arcadeAudio25||'{}');for(const k of Object.keys(audioPrefs25))if(Number.isFinite(saved[k]))audioPrefs25[k]=Math.max(0,Math.min(100,saved[k]))}catch{}
-function applyAudio25(){musicVol9=audioPrefs25.master*audioPrefs25.music/10000;fxVol9=audioPrefs25.master*audioPrefs25.fx/10000;for(const e of document.querySelectorAll('[data-audio25]')){const k=e.dataset.audio25;e.value=audioPrefs25[k];e.nextElementSibling.textContent=e.value==='0'?'Muted':e.value+'%'}if(musicBus9&&ac)musicBus9.gain.setTargetAtTime(musicVol9,ac.currentTime,.03)}
-for(const panel of document.querySelectorAll('.audioStatus10')){const parent=panel.parentElement;const details=document.createElement('details');details.className='audio25';details.innerHTML='<summary>Sound settings</summary>'+Object.keys(audioPrefs25).map(k=>'<label>'+({master:'Master volume',music:'Music',fx:'Effects'}[k])+'<input type="range" min="0" max="100" data-audio25="'+k+'" aria-label="'+k+' volume"><output></output></label>').join('');parent.replaceWith(details)}
-for(const e of document.querySelectorAll('[data-audio25]'))e.oninput=()=>{audioPrefs25[e.dataset.audio25]=Number(e.value);try{localStorage.arcadeAudio25=JSON.stringify(audioPrefs25)}catch{}applyAudio25();unlock9()};
+/* NISHOM original offline score and effects. No recordings, permissions or external assets. */
+const tracks9={
+ // bpm, root, lead voice, eight-note motif (semitones), chord family
+ home:[96,60,'triangle',[0,4,7,9,7,4,2,0],0],
+ snake:[112,55,'square',[0,3,7,10,7,5,3,2],1],
+ blocks:[120,57,'triangle',[0,2,3,7,5,3,10,7],1],
+ wing:[108,65,'sine',[0,4,7,9,12,9,7,4],0],
+ candy:[100,65,'sine',[0,7,4,9,7,12,14,9],0],
+ dino:[126,53,'triangle',[0,7,3,10,5,7,2,3],1],
+ maze:[110,62,'square',[0,1,5,7,8,7,5,1],1],
+ balloon:[110,62,'triangle',[0,4,7,12,9,7,4,2],0],
+ billu:[82,60,'sine',[0,4,7,4,9,7,2,4],0],
+ fruit:[126,62,'triangle',[0,2,5,7,9,7,5,2],0],
+ bubble:[80,60,'sine',[0,7,12,4,9,7,2,4],0],
+ mole:[124,60,'triangle',[0,4,2,7,4,9,7,2],0],
+ rescue:[88,65,'sine',[0,2,4,7,9,12,7,4],0],
+ brick:[116,53,'triangle',[0,7,10,7,3,5,7,2],1],
+ pong:[100,55,'sine',[0,7,0,5,3,7,5,2],1],
+ merge:[84,60,'triangle',[0,4,7,11,9,7,11,4],0],
+ mines:[78,53,'sine',[0,3,7,5,10,7,3,2],1],
+ sudoku:[74,60,'sine',[0,4,11,7,9,4,7,2],0],
+ stack:[104,60,'triangle',[0,2,4,7,4,9,7,12],0],
+ space:[116,48,'triangle',[0,7,10,12,5,3,7,2],1],
+ bounce:[112,60,'triangle',[0,7,4,12,9,5,7,4],0],
+ pin:[106,57,'triangle',[0,3,5,7,10,5,3,7],1],
+ road:[120,50,'triangle',[0,5,7,10,7,3,5,2],1],
+ sky:[92,65,'sine',[0,4,7,12,14,12,9,4],0],
+ area:[90,55,'triangle',[0,4,2,7,9,5,4,2],0],
+ solitaire:[72,60,'sine',[0,4,7,9,11,7,4,2],0]
+};
+// waveform, seconds, frequency sweep ratio, peak amplitude; each has a distinct signature.
+const fxProfiles25={
+ snake:['square',.075,1,.065],blocks:['triangle',.105,.78,.11],wing:['triangle',.10,1.65,.10],
+ candy:['sine',.22,1.5,.12],dino:['square',.09,1.22,.055],maze:['square',.07,.64,.055],
+ balloon:['triangle',.14,.30,.12],billu:['sine',.28,1.32,.09],fruit:['triangle',.09,.21,.11],
+ bubble:['sine',.14,.32,.14],mole:['triangle',.12,.55,.13],rescue:['sine',.18,1.9,.10],
+ brick:['triangle',.07,.84,.12],pong:['sine',.055,.94,.15],merge:['triangle',.16,1.5,.12],
+ mines:['triangle',.12,.62,.09],sudoku:['sine',.16,1.25,.11],stack:['triangle',.13,.75,.13],
+ space:['triangle',.10,.24,.13],bounce:['sine',.19,1.8,.13],pin:['triangle',.08,.66,.14],
+ road:['triangle',.13,.47,.10],sky:['sine',.19,1.63,.11],area:['triangle',.10,1.12,.12],
+ solitaire:['triangle',.11,.88,.08]
+};
+let soundOn=true,ac=null,masterBus9=null,musicBus9=null,fxBus9=null,musicTimer9=null,unlockPromise9=null;
+let key9='home',next9=0,step9=0,audioPaused9=false,audioEnded9=false,lastFx9=-Infinity,voiceDuck9=0;
+const voices9={music:new Set(),fx:new Set()},voiceGains9=new WeakMap();
+const audioPrefs25={master:75,music:65,fx:75};
+const clampAudio25=v=>Number.isFinite(Number(v))?Math.max(0,Math.min(100,Number(v))):0;
+try{const saved=JSON.parse(localStorage.arcadeAudio25||'{}');for(const k of Object.keys(audioPrefs25))if(Number.isFinite(saved[k]))audioPrefs25[k]=clampAudio25(saved[k])}catch{}
+function saveAudio25(){try{localStorage.arcadeAudio25=JSON.stringify(audioPrefs25)}catch{}}
+function audio9(){
+ if(ac)return ac;
+ try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;ac=new C();masterBus9=ac.createGain();musicBus9=ac.createGain();fxBus9=ac.createGain();masterBus9.gain.value=0;musicBus9.gain.value=0;fxBus9.gain.value=0;musicBus9.connect(masterBus9);fxBus9.connect(masterBus9);masterBus9.connect(ac.destination);applyAudio25();return ac}catch{ac=null;return null}
+}
+// Stop queued notes when a scene changes or the user mutes/backgrounds the app.
+function stopVoices9(kind){for(const o of voices9[kind]){try{const t=ac.currentTime,gain=voiceGains9.get(o);if(gain){gain.cancelScheduledValues(t);gain.setTargetAtTime(.0001,t,.004)}o.stop(t+.025)}catch{}}voices9[kind].clear()}
+function setBus9(bus,value,instant=false){if(!ac||!bus)return;const t=ac.currentTime;bus.gain.cancelScheduledValues(t);if(instant||value===0)bus.gain.setValueAtTime(value,t);else bus.gain.setTargetAtTime(value,t,.035)}
+function applyAudio25(){
+ for(const e of document.querySelectorAll('[data-audio25]')){const k=e.dataset.audio25;if(!(k in audioPrefs25))continue;e.value=String(audioPrefs25[k]);if(e.nextElementSibling)e.nextElementSibling.textContent=Number(e.value)===0?'Muted':e.value+'%'}
+ if(!ac)return;const off=document.hidden||audioPaused9||audioPrefs25.master===0;
+ setBus9(masterBus9,off?0:audioPrefs25.master/100);
+ setBus9(musicBus9,off||audioEnded9?0:audioPrefs25.music/100*.55);
+ setBus9(fxBus9,off||!soundOn?0:audioPrefs25.fx/100);
+ if(off||audioPrefs25.music===0||audioEnded9){stopVoices9('music');next9=0}
+ if(off||audioPrefs25.fx===0||!soundOn)stopVoices9('fx');
+}
+function setAudioVolume25(k,v){if(!(k in audioPrefs25))return;audioPrefs25[k]=clampAudio25(v);saveAudio25();applyAudio25()}
+function voice9(kind,hz,t,d,w,peak,endHz=hz){
+ if(!ac||ac.state!=='running'||document.hidden||audioPaused9||audioPrefs25.master===0||audioPrefs25[kind==='music'?'music':'fx']===0)return;
+ if(voices9[kind].size>=(kind==='music'?48:12))return;
+ t=Math.max(ac.currentTime,t);hz=Math.max(50,Math.min(3000,Number(hz)||440));endHz=Math.max(50,Math.min(3000,Number(endHz)||hz));d=Math.max(.035,Math.min(2,d));
+ const o=ac.createOscillator(),a=ac.createGain();o.type=w;o.frequency.setValueAtTime(hz,t);if(endHz!==hz)o.frequency.exponentialRampToValueAtTime(endHz,t+d*.86);
+ a.gain.setValueAtTime(.0001,t);a.gain.linearRampToValueAtTime(peak,t+Math.min(.012,d*.2));a.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(a);a.connect(kind==='music'?musicBus9:fxBus9);voices9[kind].add(o);voiceGains9.set(o,a.gain);
+ o.onended=()=>{voices9[kind].delete(o);try{o.disconnect();a.disconnect()}catch{}};o.start(t);o.stop(t+d+.025)
+}
+const hz9=m=>440*Math.pow(2,(m-69)/12);
+const major9=[[0,4,7],[9,12,16],[5,9,12],[7,11,14]],minor9=[[0,3,7],[8,12,15],[5,8,12],[7,10,14]];
+function schedule9(){
+ if(!ac||ac.state!=='running'||document.hidden||audioPaused9||audioEnded9||!audioPrefs25.master||!audioPrefs25.music)return;
+ const [bpm,root,w,motif,family]=tracks9[key9],beat=30/bpm,t=ac.currentTime;
+ if(next9<t||next9===0)next9=t+.045;
+ // Reject catch-up storms after a sleeping or busy browser; at most two steps per tick.
+ for(let count=0;next9<t+.13&&count<2;count++){
+  const i=step9%8,bar=Math.floor(step9/8)%8,ch=(family?minor9:major9)[Math.floor(bar/2)];
+  const chordRoot=ch[0],m=motif[(i+(bar%2?2:0))%8]+(bar===7?-2:0);
+  if(i===0||i===4)for(const n of ch)voice9('music',hz9(root-12+n),next9,beat*3.6,'sine',.035);
+  if([0,3,4,6].includes(i))voice9('music',hz9(root-24+chordRoot+(i===6?7:0)),next9,beat*1.6,'triangle',.09);
+  if([0,1,3,4,6,7].includes(i))voice9('music',hz9(root+m),next9,beat*.87,w,w==='square'?.018:.055);
+  if(i===0||i===4)voice9('music',80,next9,.11,'sine',.045,50);
+  if(i===2||i===6)voice9('music',170,next9,.045,'sine',.018,90);
+  next9+=beat;step9++;
+ }
+}
+function audioStatus10(msg){for(const e of document.querySelectorAll('.audioStatus10'))e.textContent=msg}
+function unlock9(){
+ if(document.hidden)return Promise.resolve(false);
+ if(unlockPromise9)return unlockPromise9;
+ if(!audio9()){audioStatus10('Sound unavailable on this browser');return Promise.resolve(false)}
+ if(ac.state==='running'){if(!musicTimer9)musicTimer9=setInterval(()=>{try{schedule9()}catch{}},35);schedule9();return Promise.resolve(true)}
+ unlockPromise9=(async()=>{try{await ac.resume();if(ac.state!=='running')return false;if(!musicTimer9)musicTimer9=setInterval(()=>{try{schedule9()}catch{}},35);applyAudio25();schedule9();audioStatus10('Sound ready');return true}catch{return false}finally{unlockPromise9=null}})();return unlockPromise9
+}
+function audioScene25(id){if(!tracks9[id])id='home';if(ac){stopVoices9('music');stopVoices9('fx')}key9=id;step9=0;next9=0;audioPaused9=false;audioEnded9=false;lastFx9=-Infinity;applyAudio25();schedule9()}
+function audioPause25(paused){audioPaused9=!!paused;applyAudio25();if(!paused){next9=0;schedule9()}}
+function tone(f=520){if(!soundOn||!ac||ac.state!=='running'||audioPaused9||audioEnded9||document.hidden||!audioPrefs25.master||!audioPrefs25.fx)return;const t=ac.currentTime;if(t-lastFx9<.035)return;lastFx9=t;let [w,d,s,p]=fxProfiles25[key9]||fxProfiles25.snake;if(key9==='space'&&f===350){d=.065;p=.042;s=.38;}f=Math.max(80,Math.min(1800,Number(f)||520));voice9('fx',f,t,d,w,p,f*s);if(['candy','merge','rescue','sky'].includes(key9)&&f>400)voice9('fx',f*1.5,t+.045,d*.8,'sine',p*.35)}
+function audioFinish25(win){if(audioEnded9)return;audioEnded9=true;applyAudio25();if(!ac||!soundOn)return;const t=ac.currentTime,notes=win?[60,64,67,72]:[64,60,55];notes.forEach((n,i)=>voice9('fx',hz9(n),t+i*.12,.24,'triangle',.075))}
+function catSound(mood){if(!soundOn||!ac||ac.state!=='running'||audioPaused9||audioEnded9||document.hidden||!audioPrefs25.master||!audioPrefs25.fx)return;const t=ac.currentTime;if(t-lastFx9<.035)return;lastFx9=t;if(mood==='sleep'||mood==='purr'){for(let i=0;i<3;i++)voice9('fx',120,t+i*.14,.18,'sine',.07,85)}else{voice9('fx',430,t,.16,'triangle',.09,680);voice9('fx',680,t+.12,.28,'sine',.075,250)}}
+async function testAudio10(){if(!await unlock9()||audioPaused9)return;const t=ac.currentTime;[60,64,67].forEach((n,i)=>voice9('fx',hz9(n),t+i*.20,.19,'triangle',.09));audioStatus10(audioPrefs25.master&&audioPrefs25.fx?'Sound test played':'Sound test muted')}
+function mountAudio25(details){
+ details.className='audio25';const summary=document.createElement('summary');summary.textContent='Sound settings';details.append(summary);
+ for(const [k,label] of [['master','Master volume'],['music','Music'],['fx','Effects']]){const row=document.createElement('label'),input=document.createElement('input'),out=document.createElement('output');input.type='range';input.min=0;input.max=100;input.step=1;input.dataset.audio25=k;input.setAttribute('aria-label',label);row.append(label,input,out);details.append(row);input.addEventListener('input',()=>{setAudioVolume25(k,input.value);unlock9()})}
+ const test=document.createElement('button');test.type='button';test.textContent='Test sound';test.addEventListener('click',testAudio10);details.append(test);
+ const status=document.createElement('small');status.className='audioStatus10';status.setAttribute('role','status');status.textContent='Sound begins after interaction';details.append(status);return details
+}
+for(const panel of document.querySelectorAll('.audioStatus10'))panel.parentElement.replaceWith(mountAudio25(document.createElement('details')));
 document.getElementById('sound').hidden=true;applyAudio25();
-function tone(f=520){if(!soundOn||fxVol9===0||!audio9())return;const profile={snake:['square',.075],blocks:['triangle',.12],maze:['square',.065],brick:['triangle',.055],bubble:['sine',.12],candy:['sine',.19],fruit:['triangle',.08],wing:['triangle',.09],dino:['square',.07]}[mode]||['triangle',.1];const t=ac.currentTime,o=ac.createOscillator(),a=ac.createGain();o.type=profile[0];o.frequency.setValueAtTime(Number.isFinite(f)?Math.max(80,Math.min(1800,f)):520,t);if(mode==='bubble'||mode==='maze')o.frequency.exponentialRampToValueAtTime(Math.max(70,f*.55),t+profile[1]);a.gain.setValueAtTime(.045*fxVol9,t);a.gain.exponentialRampToValueAtTime(.00001,t+profile[1]);o.connect(a);a.connect(ac.destination);o.start(t);o.stop(t+profile[1]+.01)};
-const schedule25=schedule9;schedule9=function(){if(!ac||ac.state!=='running')return;if(document.getElementById('home').style.display==='none'&&['snake','blocks','maze','brick','dino'].includes(mode)){musicBus9.gain.setTargetAtTime(0,ac.currentTime,.06);return}schedule25()};
-function catSound(billuMood){if(fxVol9>0&&soundOn&&audio9()&&ac.state==='running'){const t=ac.currentTime,o=ac.createOscillator(),a=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(billuMood==='sleep'?155:500,t);o.frequency.exponentialRampToValueAtTime(billuMood==='sleep'?110:680,t+.10);o.frequency.exponentialRampToValueAtTime(billuMood==='sleep'?90:280,t+.37);a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(.055*fxVol9,t+.06);a.gain.exponentialRampToValueAtTime(.0001,t+.40);o.connect(a);a.connect(ac.destination);o.start(t);o.stop(t+.41)}}
+// First genuine interaction is required; the score never starts at page load.
+for(const event of ['pointerdown','click','keydown'])window.addEventListener(event,()=>{if(!ac||ac.state!=='running')unlock9()},{capture:true,passive:true});
+document.addEventListener('visibilitychange',()=>{applyAudio25();if(!document.hidden){next9=0;schedule9()}});

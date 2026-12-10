@@ -6,7 +6,7 @@ let board,piece,bag=[],ready=false;const colors=['#ff6584','#ffd45c','#64d8a0','
 function draw(){const paused=api.paused();paintScene(g,300,480,'blocks','#131b32');board.forEach((r,y)=>r.forEach((v,x)=>{if(v)tile(x*30,y*30,30,30,colors[(v-1)%6]);else rr(x*30+1,y*30+1,28,28,4,'#202d48')}));let yy=piece.y;while(!hit(piece.x,yy+1,piece.a))yy++;piece.a.forEach((r,y)=>r.forEach((v,x)=>{if(v){g.strokeStyle='#ffffff55';g.strokeRect((piece.x+x)*30+3,(yy+y)*30+3,24,24);tile((piece.x+x)*30,(piece.y+y)*30,30,30,colors[(piece.color-1)%6])}}))
 api.metrics=['Lines '+Math.floor(score/100)];}
 function step(){if(dead||!ready)return;tick++;drop();}
-function act(k){if(dead)return;ready=true;if(k==='up'){let a=piece.a[0].map((_,i)=>piece.a.map(r=>r[i]).reverse());for(const kick of [0,-1,1,-2,2])if(!hit(piece.x+kick,piece.y,a)){piece.x+=kick;piece.a=a;break}}else if(k==='down')drop();else if(k==='left'||k==='right'){let x=piece.x+(k==='left'?-1:1);if(!hit(x,piece.y,piece.a))piece.x=x}}
+function act(k){if(dead)return;ready=true;if(k==='up'){let a=piece.a[0].map((_,i)=>piece.a.map(r=>r[i]).reverse());for(const kick of [0,-1,1,-2,2])if(!hit(piece.x+kick,piece.y,a)){piece.x+=kick;piece.a=a;tone(390);break}}else if(k==='down')drop();else if(k==='left'||k==='right'){let x=piece.x+(k==='left'?-1:1);if(!hit(x,piece.y,piece.a))piece.x=x}}
 function pointer(type,p,a){if(type==='move'&&a.direction){if(a.direction!=='up'||!a.moved)act(a.direction);a.moved=true;a.rebase()}if(type==='up'&&!a.moved)act('up')}
 board=Array.from({length:16},()=>Array(10).fill(0));newPiece();api.status='Ready — move or rotate, then fill a complete row.';
 api.control('←','left');api.control('Rotate','up');api.control('↓','down');api.control('→','right');
