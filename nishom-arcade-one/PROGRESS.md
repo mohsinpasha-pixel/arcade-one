@@ -46,3 +46,17 @@ Seven new modules implemented: Space Defender (autofire targets, shields), Bounc
 - d9f9f7cc games/catalog.js
 - 309a83a5 tests/browser-smoke.cjs
 - df82f651 README.md
+
+
+## 10 December 2026 — Dedicated product refinement milestone
+
+- Preserved all 25 games; extracted the 15 legacy implementations from the HTML app shell into runtime/legacy-games.js, separated stylesheet and library logic. This is stage one of legacy modular migration, not 15 independent game modules.
+- Recovered the exact supplied Option B artwork (SHA-256 e7fbe821807c64828ccfda827e9bb488aa24e1565bda0ac7907e1c987727f05c); integrated original WebP, generated square PNG install icons without modifying the lockup, and aligned manifest theme with navy.
+- Removed retired inappropriate game and its profanity, dead recording remnants and speech synthesis. Talking Milo uses locally generated feline-like sound and visible reactions; synthesized sound is not a recorded natural cat. Master mute governs test effects and music. No microphone, camera, accounts, telemetry or external audio services.
+- Balloon Blitz now shows its ballistic path and tests swept arrow/elliptical balloon collision. Search and categories visible; favourites and recent games stored locally. Zoom allowed, focus outlines and reduced-motion preference supported.
+- Cache v005 precaches its coherent version of the app shell and assets; old dedicated caches are cleared without deleting unrelated caches. Updated browser test includes all 25 game launches and offline reload, but it cannot run on this host: Chromium wrapper has no executable.
+
+### Verification
+- Existing deterministic suites passed: 261 game-logic assertions and 44 new-game assertions. Added 139 JS-execution assertions for all 15 inherited games (launch, update/draw, pause, resume, restart, cleanup), arrow trajectory/ellipse collisions, privacy code and logo checksum, simulated cache isolation, offline asset and navigation lookup.
+- Child/parent simulation: simpler library navigation, visible controls, family-safe content, privacy notice and local settings. Actual touch, rendered visuals, audible sound, installation, real browser offline navigation and complete playthroughs remain unverified.
+- Next: migrate inherited game-specific logic to independent modules without altering behavior; replace remaining emoji sprites with original art; improve per-game progression/physics, finish accessibility and real browser/device QA. No stable-root or beta changes; no paid services or new hosted playable release. Birthday target 14 December 2026.
