@@ -1,6 +1,6 @@
 const PREFIX='nishom-dedicated-';
-const CACHE=PREFIX+'v003';
-const FILES=['./','./index.html','./manifest.webmanifest','./icon.svg','./games/catalog.js','./games/catalog.css','./games/minesweeper.js','./games/sudoku.js','./games/stack-up.js'];
+const CACHE=PREFIX+'v004';
+const FILES=['./','./index.html','./manifest.webmanifest','./icon.svg','./games/catalog.js','./games/catalog.css','./games/minesweeper.js','./games/sudoku.js','./games/stack-up.js','./games/action-core.js','./games/space-defender.js','./games/bounce-x.js','./games/pin-master.js','./games/road-rush.js','./games/sky-hopper.js','./games/area-capture.js','./games/solitaire.js'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES))));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith(PREFIX)&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
@@ -15,3 +15,4 @@ self.addEventListener('fetch',e=>{
   return await c.match(e.request)||fetch(e.request);
  })());
 });
+
