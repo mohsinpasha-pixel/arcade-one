@@ -8,7 +8,7 @@ api.metrics=['Rescued '+score/10+' / 5'];}
 function step(){if(dead)return;rescueStep30();}
 function act(k){if(dead)return;const a=rescue30;if(k==='left')a.tx=Math.max(20,a.tx-35);if(k==='right')a.tx=Math.min(280,a.tx+35);if(k==='up')a.ty=Math.max(30,a.ty-35);if(k==='down')a.ty=Math.min(390,a.ty+35);}
 function pointer(type,p,a){if(type==='down'||type==='move'){rescue30.tx=Math.max(20,Math.min(280,p.x));rescue30.ty=Math.max(30,Math.min(390,p.y))}}
-api.status='Find the first chick';
+api.status='Find the first chick';api.directions();
 
 return {draw,step,act,pointer,inspect:()=>({...rescue30,chick:{...rescue30.chick}})};
 }};

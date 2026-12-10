@@ -2,9 +2,9 @@
 export const wing = {id:"wing",title:"Flippy",width:300,height:480,interval:20,guide:"Tap the sky or FLAP to fly through gaps.",dpad:false,create(api){
 const {g,rect,rr,ellipse,label8,emoji,segmentCircle}=api;let score=0,dead=false,tick=0;function points(n){score+=n;api.points(n)}function end(msg){dead=true;api.end(msg)}function tone(f){api.sound(f)}
 let bird={y:220,v:0},pipes=[{x:320,y:220,passed:false}],ready=false;function flippyArt(x,y){g.save();g.globalAlpha=1;g.translate(x,y);g.rotate(Math.max(-.35,Math.min(.45,bird.v*.05)));ellipse(-5,0,19,14,'#efc354');ellipse(8,-8,12,12,'#efc354');ellipse(-8,3+Math.sin(tick*.6)*4,11,7,'#d69a35');ellipse(12,-10,6,7,'#fff');ellipse(14,-10,3,4,'#29312a');g.fillStyle='#d69a35';g.beginPath();g.moveTo(18,-6);g.lineTo(28,0);g.lineTo(18,4);g.fill();g.restore()}
-function draw(){const paused=api.paused();rect(0,0,300,480,'#bce5f7');pipes.forEach(p=>{for(let [y,h] of [[0,p.y-70],[p.y+70,480-p.y-70]]){rect(p.x,y,48,h,'#27895b');rr(p.x-2,y===0?h-12:y,52,12,3,'#2b9d65');}});flippyArt(78,bird.y);
+function draw(){const paused=api.paused();rect(0,0,300,480,'#bce5f7');pipes.forEach(p=>{for(let [y,h] of [[0,p.y-76],[p.y+76,480-p.y-76]]){rect(p.x,y,48,h,'#27895b');rr(p.x-2,y===0?h-12:y,52,12,3,'#2b9d65');}});flippyArt(78,bird.y);
 api.metrics=['Gates '+score];}
-function step(){if(dead)return;if(!ready)return;tick++;bird.v+=.32;bird.y+=bird.v;for(let p of pipes){p.x-=2.4;if(p.x<70&&!p.passed){p.passed=true;points(1)}if(p.x<90&&p.x+48>66&&(bird.y-10<p.y-70||bird.y+10>p.y+70))end()}if(pipes.at(-1).x<145)pipes.push({x:320,y:110+Math.random()*260,passed:false});pipes=pipes.filter(p=>p.x>-50);if(bird.y<10||bird.y>470)end()}
+function step(){if(dead)return;if(!ready)return;tick++;bird.v+=.32;bird.y+=bird.v;for(let p of pipes){p.x-=2.4;if(p.x<70&&!p.passed){p.passed=true;points(1)}if(p.x<90&&p.x+48>66&&(bird.y-10<p.y-76||bird.y+10>p.y+76))end()}if(pipes.at(-1).x<145)pipes.push({x:320,y:110+Math.random()*260,passed:false});pipes=pipes.filter(p=>p.x>-50);if(bird.y<10||bird.y>470)end()}
 function act(k){if(dead)return;ready=true;bird.v=-5.5;}
 function pointer(type,p,a){if(type==='down')act('up')}
 api.status='Ready — tap FLAP to begin.';

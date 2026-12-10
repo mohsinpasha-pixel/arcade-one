@@ -15,3 +15,5 @@ Dedicated final product workspace. Target handover: 14 December 2026. Preserve e
 - `tests/`: deterministic game tests, legacy JS lifecycle/cache simulation and browser smoke tests.
 
 Run from this directory: `node tests/game-logic.mjs`, `node tests/new-games.mjs`, `node tests/legacy-cache.cjs`. For browser verification, serve this directory on localhost with `python -m http.server 8765` and run `node tests/browser-smoke.cjs` with Playwright and a working Chromium executable. Real browser/device verification is a release gate; simulated cache and DOM tests are not substitutes.
+
+Gameplay changes and verification matrix: [GAMEPLAY-QA.md](GAMEPLAY-QA.md). The 10 December source refinement pass covers all 25 games; browser/device playthrough and final acceptance are pending.

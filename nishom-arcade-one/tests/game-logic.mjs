@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {minesweeper} from '../games/minesweeper.js';
+import {minesweeper,generateMineLayout,logicallySolvable,adjacent} from '../games/minesweeper.js';
 import {sudoku} from '../games/sudoku.js';
 import {stackUp} from '../games/stack-up.js';
 class Element{
@@ -11,6 +11,7 @@ class Element{
 }
 function testHost(){let state={score:0,paused:false,finished:[]};const host={stage:new Element('div'),element:(t,c)=>Object.assign(new Element(t),{className:c}),button:(s,fn,p)=>{let b=new Element('button');b.textContent=s;b.listeners.click=fn;p.append(b);return b},score:n=>state.score=n,sound(){},paused:()=>state.paused,speed:()=>.4,finish:(...args)=>state.finished.push(args),restart:()=>state.controller.reset()};return{host,state}}
 let checks=0;function check(condition,msg){assert.ok(condition,msg);checks++}
+for(let first=0;first<36;first++)for(let trial=0;trial<4;trial++){const m=generateMineLayout(first,6,5,trial===0?()=>0:Math.random);check(m.size===5&&!m.has(first)&&adjacent(first).every(i=>!m.has(i))&&logicallySolvable(m,first),'verified no-guess seed '+first)}
 for(let run=0;run<30;run++){
  let {host,state}=testHost();state.controller=minesweeper.create(host);let [,board,controls]=host.stage.children;
  check(board.children.length===36,'36 cells');board.children[run%36].click();check(state.score>=1&&!state.finished.some(x=>!x[0]),'safe first click');
@@ -32,4 +33,4 @@ for(let run=0;run<8;run++){
 }
 let nextFrame,seq=0,cancelled=false;globalThis.requestAnimationFrame=fn=>(nextFrame=fn,++seq);globalThis.cancelAnimationFrame=()=>cancelled=true;
 let {host,state}=testHost();state.controller=stackUp.create(host);let drop=host.stage.children[2];for(let t=0;t<=2100;t+=16)nextFrame(t);drop.click();check(state.score===1,'successful block drop');state.paused=true;drop.click();check(state.score===1,'paused drop ignored');state.paused=false;state.controller.reset();drop.click();check(state.score===1,'reset allows new drop');state.controller.destroy();check(cancelled,'animation cancelled');
-console.log('PASS '+checks+' gameplay logic assertions (30 minesweeper seeds; 16 unique sudoku puzzles solved; stack timing, pause, reset, cleanup).');
+console.log('PASS '+checks+' gameplay logic assertions (144 no-guess layouts + 30 interactive minesweeper seeds; 16 unique sudoku puzzles solved; stack timing, pause, reset, cleanup).');
