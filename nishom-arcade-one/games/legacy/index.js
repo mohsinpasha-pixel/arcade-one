@@ -1,0 +1,16 @@
+import {snake} from './snake.js';
+import {blocks} from './block-rush.js';
+import {wing} from './flippy.js';
+import {dino} from './dino-run.js';
+import {maze} from './maze-munch.js';
+import {candy} from './candy-pop.js';
+import {brick} from './brick-barrage.js';
+import {pong} from './pong.js';
+import {merge} from './merge-mania.js';
+import {fruit} from './fruit-slash.js';
+import {bubble} from './bubble-blast.js';
+import {mole} from './mole-smash.js';
+import {milo} from './talking-milo.js';
+import {rescue} from './bird-rescue.js';
+import {balloon} from './balloon-blitz.js';
+export const legacyGames=[snake,blocks,wing,dino,maze,candy,brick,pong,merge,fruit,bubble,mole,milo,rescue,balloon];

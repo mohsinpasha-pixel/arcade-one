@@ -1,3 +1,5 @@
+import {legacyGames} from './legacy/index.js';
+registerLegacyGames(legacyGames);
 import {spaceDefender} from './space-defender.js';
 import {bounceX} from './bounce-x.js';
 import {pinMaster} from './pin-master.js';
@@ -31,4 +33,5 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&current&&!
 for(const game of games){const b=el('button');b.type='button';b.style.setProperty('--tile',game.color);b.dataset.game=game.id;b.dataset.category=game.category;b.innerHTML='<svg aria-hidden="true" viewBox="0 0 100 100">'+game.icon+'</svg><span>'+game.title+'</span>';b.addEventListener('click',()=>open(game,b));document.querySelector('.tiles').append(b);try{tiles22.push(b)}catch{}}
 // The shared search/shuffle catalogue must launch both legacy and modular tiles.
 shuffleGame=function(){const available=[...document.querySelectorAll('.tiles button:not([hidden])')];if(available.length)available[Math.floor(Math.random()*available.length)].click()};
+
 

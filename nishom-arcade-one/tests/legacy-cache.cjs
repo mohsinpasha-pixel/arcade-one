@@ -13,7 +13,7 @@ class Element {
  replaceChildren(...els){this.children=[];this.append(...els)}
  querySelectorAll(s){return s==='button'?this.children:[]}
  querySelector(s){return this.querySelectorAll(s)[0]||new Element()}
- setAttribute(){} getAttribute(){return ''} removeAttribute(){} after(){} before(){} replaceWith(){} focus(){} addEventListener(){} removeEventListener(){} setPointerCapture(){} releasePointerCapture(){} getContext(){return ctx2d} getBoundingClientRect(){return {left:0,top:0,width:300,height:420}}
+ setAttribute(){} getAttribute(){return ''} removeAttribute(){} after(){} before(){} replaceWith(){} focus(){} addEventListener(){} removeEventListener(){} setPointerCapture(){} releasePointerCapture(){} getContext(){return ctx2d} getBoundingClientRect(){return {left:0,top:0,width:this.width,height:this.height}}
 }
 const elements=new Map(),get=id=>{if(!elements.has(id))elements.set(id,new Element());return elements.get(id)};
 const document={querySelector:s=>get(s),getElementById:get,querySelectorAll:()=>[],createElement:()=>new Element(),addEventListener(){},hidden:false};
@@ -21,7 +21,13 @@ elements.set('#c',get('c'));let frames=new Map(),seq=0;
 const storage={setItem(k,v){this[k]=v},getItem(k){return this[k]??null}};
 const sandbox={Image:class{constructor(){this.complete=false;this.naturalWidth=0}},document,localStorage:storage,console,setTimeout(){},clearTimeout(){},setInterval(){},clearInterval(){},requestAnimationFrame:f=>{frames.set(++seq,f);return seq},cancelAnimationFrame:i=>frames.delete(i),addEventListener(){},performance:{now:()=>0}};sandbox.window=sandbox;
 const context=vm.createContext(sandbox);const run=s=>vm.runInContext(s,context,{timeout:5000});
+(async()=>{
 run(read('runtime/legacy-games.js'));
+run(read('runtime/audio.js'));
+sandbox.specs=(await import('../games/legacy/index.js')).legacyGames;run('registerLegacyGames(specs)');check(run('registry.size===15'),'15 registered controllers');
+const modelAPI=()=>({g:ctx2d,rect(){},rr(){},ellipse(){},label8(){},emoji(){},apple(){},fruit(){},points(){},end(){},sound(){},catSound(){},paused:()=>false,control(){},directions(){},segmentCircle:()=>false});
+for(const spec of sandbox.specs){const one=spec.create(modelAPI()),two=spec.create(modelAPI());check(one!==two,'fresh independent controller '+spec.id);const before=JSON.stringify(two.inspect());one.act('up');one.step();one.draw();check(JSON.stringify(two.inspect())===before,'no shared mutable state '+spec.id);}
+
 const modes=['snake','blocks','maze','wing','dino','brick','pong','merge','fruit','bubble','candy','mole','balloon','billu','rescue'];
 for(const mode of modes){
  run(`start('${mode}')`); check(run(`mode==='${mode}' && score===0 && !dead`),mode+' start');
@@ -35,15 +41,37 @@ for(const mode of modes){
  run('back()');check(frames.size===0,mode+' cleanup');
  console.log('PASS legacy JS lifecycle:',mode);
 }
-run("start('balloon'); arch33.angle=0; fire33(); const initialY=arch33.y; for(let i=0;i<10;i++)step33()");
-check(Math.abs(run('arch33.arrows[0].y')-(210+.045*10*9/2))<1e-8,'trajectory');
-check(run('hit33({x:100,y:90},{x:140,y:90},{x:120,y:100,r:10})'),'ellipse hit');
-check(!run('hit33({x:100,y:80},{x:140,y:80},{x:120,y:100,r:10})'),'ellipse miss');
+// Actual model interactions routed by the shared host.
+const snapshot=()=>JSON.parse(run('JSON.stringify(active.inspect())'));
+const startGame=id=>run(`start('${id}')`);
+const advance=n=>run(`for(let i=0;i<${n};i++){if(dead)break;timer?.update()}`);
+const key=k=>run(`act('${k}')`);
+function touch(type,x,y,id=1){run(`pointerEvent('${type}',{pointerId:${id},button:0,clientX:${x},clientY:${y},preventDefault(){}})`)}
+function tap(x,y){touch('down',x,y);touch('up',x,y)}
+startGame('snake');let a=snapshot();advance(5);check(snapshot().snake[0].x===a.snake[0].x,'snake ready gate');key('up');advance(1);check(snapshot().snake[0].y===a.snake[0].y-1,'snake directional move');run('togglePause()');a=snapshot();advance(5);check(snapshot().snake[0].y===a.snake[0].y,'snake paused');run('togglePause()');run('back()');
+startGame('blocks');a=snapshot();key('left');check(snapshot().piece.x===a.piece.x-1,'block movement');key('down');check(snapshot().piece.y===1,'block drop');advance(20);check(snapshot().board.flat().some(Boolean),'block locks into grid');run('back()');
+startGame('wing');a=snapshot();tap(150,180);advance(4);check(snapshot().bird.y<a.bird.y,'flap rises');advance(400);check(run('dead'),'flippy collision/loss');run('back()');
+startGame('maze');a=snapshot();key('left');advance(1);check(snapshot().hero.x===a.hero.x-1,'maze moves');check(run('score')>=10,'maze collects pellet');run('back()');
+startGame('dino');key('up');advance(3);check(snapshot().dy>0,'dino jump');key('down');advance(4);check(snapshot().duck>0,'dino duck');run('back()');
+startGame('brick');touch('down',219,350);touch('up',219,350);check(snapshot().p===219,'brick direct paddle');key('up');advance(150);check(run('score')>=10||snapshot().bricks.some(b=>!b.alive),'brick hit');run('back()');
+startGame('pong');touch('down',242,370);touch('move',190,370);touch('up',190,370);check(snapshot().p===190,'pong direct paddle');advance(150);check(Number.isFinite(snapshot().x),'pong simulation');run('back()');
+startGame('merge');a=snapshot();check(a.filter(Boolean).length===2,'merge starts two tiles');for(const k of ['left','up','right','down'])key(k);check(snapshot().filter(Boolean).length>=2,'merge valid swipes');run('back()');
+startGame('fruit');advance(16);a=snapshot();let f=a.objects[0];check(f&&f.y<420,'fruit launched into board');touch('down',f.x-35,f.y);touch('move',f.x+35,f.y);touch('up',f.x+35,f.y);check(f.bomb?run('dead'):run('score')===10,'fruit swept hit');run('back()');
+startGame('bubble');a=snapshot();touch('down',150,250);touch('move',200,180);touch('cancel',200,180);check(snapshot().shot===null,'bubble cancellation leaves no shot');tap(150,190);check(snapshot().shot!==null,'bubble shoots');advance(90);check(snapshot().shot===null,'bubble resolves');run('back()');
+startGame('candy');a=snapshot();let found;const board=a.board.flat();const hasMatch=b=>b.some((v,i)=>(i%8<6&&v===b[i+1]&&v===b[i+2])||(i<48&&v===b[i+8]&&v===b[i+16]));for(let i=0;i<64&&!found;i++)for(const j of [i%8<7?i+1:-1,i<56?i+8:-1])if(j>=0){let b=board.slice();[b[i],b[j]]=[b[j],b[i]];if(hasMatch(b)){found=[i,j];break}}check(!!found,'candy solvable board');for(const i of found)tap(23+(i%8)*36,43+Math.floor(i/8)*36);check(run('score')>=30,'actual match awards score');run('back()');
+startGame('mole');advance(1);a=snapshot();tap(55+a.activeHole%3*95,105+Math.floor(a.activeHole/3)*100);check(run('score')===(a.decoy?0:10),'mole hit or decoy');advance(1600);check(run('dead'),'mole finite session');run('back()');
+startGame('billu');get('controls').children.find(b=>b.textContent==='Sleep').onclick();check(snapshot().sleeping,'Milo sleeps');get('controls').children.find(b=>b.textContent==='Wake up').onclick();check(!snapshot().sleeping&&run('score')===2,'Milo wakes, reacts');run('back()');
+startGame('rescue');for(let i=0;i<5;i++){a=snapshot();tap(a.chick.x,a.chick.y);advance(125);check(snapshot().carry,'bird picks up chick '+i);tap(245,75);advance(125);check(run('score')===(i+1)*10,'bird delivers chick '+i)}check(run('dead'),'all chicks rescued');run('back()');
+startGame('balloon');a=snapshot();touch('down',150,220);touch('cancel',150,220);check(snapshot().left===a.left,'cancel does not fire');tap(150,220);check(snapshot().left===14,'release fires one arrow');run('back()');
+
+run("start('balloon'); act('fire'); for(let i=0;i<10;i++)timer.update()");
+check(Math.abs(run('active.inspect().arrows[0].y')-(210+.045*10*9/2))<1e-8,'trajectory');
+check(run('active.hit33({x:100,y:90},{x:140,y:90},{x:120,y:100,r:10})'),'ellipse hit');
+check(!run('active.hit33({x:100,y:80},{x:140,y:80},{x:120,y:100,r:10})'),'ellipse miss');
 run('back()');
-const legacy=read('runtime/legacy-games.js');
+const legacy=read('runtime/legacy-games.js')+read('runtime/audio.js')+sandbox.specs.map(x=>x.create.toString()).join('');
 check(!/getUserMedia|MediaRecorder|speechSynthesis|Poop Patrol|You little bastard/.test(legacy),'retired APIs/content');
 check(crypto.createHash('sha256').update(fs.readFileSync(path.join(root,'assets/brand-lockup.webp'))).digest('hex')==='e7fbe821807c64828ccfda827e9bb488aa24e1565bda0ac7907e1c987727f05c','original artwork exact bytes');
-(async()=>{
  const events={},deleted=[],stores=new Map();const scope='https://example.test/arcade/';
  const self={registration:{scope},clients:{claim:async()=>{}},addEventListener:(name,fn)=>events[name]=fn};
  const caches={keys:async()=>['other-cache','nishom-dedicated-v004',...stores.keys()],delete:async k=>(deleted.push(k),true),open:async k=>{if(!stores.has(k)){const cache=new Map();stores.set(k,{addAll:async files=>{for(const f of files){const actual=f==='./'?'index.html':f.slice(2);check(fs.existsSync(path.join(root,actual)),actual+' exists');cache.set(new URL(f,scope).href,actual)}},match:async r=>cache.get(new URL(typeof r==='string'?r:r.url,scope).href)})}return stores.get(k)}};
@@ -54,6 +82,7 @@ check(crypto.createHash('sha256').update(fs.readFileSync(path.join(root,'assets/
  const request=async (url,mode='cors')=>{let p;events.fetch({request:{url,mode,method:'GET'},respondWith:r=>p=r});return p&&await p};
  check(await request(scope,'navigate')==='index.html','offline navigation');
  check(await request(scope+'runtime/legacy-games.js')==='runtime/legacy-games.js','offline runtime');
+ for(const f of fs.readdirSync(path.join(root,'games/legacy')))check(await request(scope+'games/legacy/'+f)==='games/legacy/'+f,'offline '+f);
  check(await request(scope+'assets/brand-lockup.webp')==='assets/brand-lockup.webp','offline artwork');
  check(await request('https://external.test/')===undefined,'out of scope not intercepted');
  console.log('PASS '+checks+' legacy lifecycle, physics, privacy, artwork and simulated cache assertions');

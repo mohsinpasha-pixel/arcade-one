@@ -3,14 +3,14 @@
 Dedicated final product workspace. Target handover: 14 December 2026. Preserve existing root beta and stable release while developing here. Migrate reusable source into this directory, with independent game modules, assets, tests and release documentation. Follow ../LAUNCH_PLAN.md and child-first acceptance criteria. Release only after verified quality gates; report any unverified or failing requirements honestly.
 
 ## Development status — 10 December 2026
-25/25 catalogue source implementations (15 inherited, 10 independent modules). See PROGRESS.md. This is not a release certification.
+25/25 catalogue source implementations, with a separate game controller or module for every title. All 15 inherited controllers migrated into isolated session state and use a shared lifecycle host; 10 games use the newer modular screen. See PROGRESS.md. This is not a release certification.
 
 
 
 ## Source layout
 - `index.html`: app shell with the exact approved brand asset.
-- `runtime/`: extracted legacy game implementation, visual styles, library and local preferences.
-- `games/`: ten independent modules and shared action simulation.
+- `runtime/`: shared legacy controller lifecycle, audio, visual styles, library and local preferences.
+- `games/`: 25 game modules: ten direct modules plus 15 isolated legacy controllers in `games/legacy/`.
 - `assets/`: original supplied Option B artwork (unchanged WebP), derived 192×192 and 512×512 installation icons.
 - `tests/`: deterministic game tests, legacy JS lifecycle/cache simulation and browser smoke tests.
 

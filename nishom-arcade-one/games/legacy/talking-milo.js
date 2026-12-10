@@ -1,0 +1,13 @@
+/* Game controller: all mutable gameplay state is scoped to this session. */
+export const milo = {id:"billu",title:"Talking Milo",width:300,height:420,interval:20,guide:"Tap Milo, feed him, play, talk, or let him sleep.",dpad:false,create(api){
+const {g,rect,rr,ellipse,label8,emoji,segmentCircle}=api;let score=0,dead=false,tick=0;function points(n){score+=n;api.points(n)}function end(msg){dead=true;api.end(msg)}function tone(f){api.sound(f)}
+let catMood='Hello! I am Milo!',catUntil=220,billuUntil=0,billuMood='happy';function mood(t){catMood=t;catUntil=tick+220;billuUntil=tick+26;points(1);api.catSound(billuMood)}
+function draw(){const paused=api.paused();rect(0,0,300,420,'#f4d5b8');ellipse(150,353,88,15,'#00000022');ellipse(150,280,65,78,'#e58a39');ellipse(150,292,42,49,'#ffe1a9');for(let x of [103,197]){g.fillStyle='#bd662d';g.beginPath();g.moveTo(x-30,145);g.lineTo(x,65);g.lineTo(x+27,145);g.fill();g.fillStyle='#f5a2a2';g.beginPath();g.moveTo(x-15,130);g.lineTo(x,88);g.lineTo(x+15,130);g.fill()}ellipse(150,170,82,72,'#eea04d');for(let x of [118,182]){ellipse(x,158,20,25,'#fff8e5');ellipse(x+2,158,9,tick%150<6?2:16,'#284d3a')}ellipse(150,195,38,23,'#ffe1a9');ellipse(150,185,10,7,'#b95059');g.strokeStyle='#673c2b';g.lineWidth=2;g.beginPath();g.arc(150,195,12,0,Math.PI);g.stroke();rr(35,18,230,36,14,'#fff8e5');label8(tick<catUntil?catMood:'Tap me!',150,41,15,'#57372a');api.metrics=['No recording','Interactions '+score];if(billuMood==='sleep'&&tick>=billuUntil){for(let x of [118,182]){ellipse(x,158,20,25,'#eea04d');g.strokeStyle='#673c2b';g.lineWidth=3;g.beginPath();g.moveTo(x-12,158);g.quadraticCurveTo(x,168,x+12,158);g.stroke()}label8('Z z z',235,100,22,'#673c2b')}if(tick<billuUntil){ellipse(150,200,12,5+Math.abs(Math.sin(tick*.65))*10,'#673c2b');ellipse(150,205,6,3,'#e88989')}
+}
+function step(){if(dead)return;tick++;}
+function act(k){if(dead)return;}
+function pointer(type,p,a){if(type==='move'&&!a.moved&&a.direction){a.moved=true;mood('Hehehe! That tickles!')}if(type==='up'&&!a.moved)mood(['Meow!','Hello!','Hey!'][Math.floor(Math.random()*3)])}
+api.status='Milo is ready to play. No microphone access.';
+api.control('Feed',()=>{billuMood='happy';mood('Yummy! More fish please!')});api.control('Play',()=>{billuMood='happy';mood('Ha ha! Catch me if you can!')});api.control('Meow',()=>mood('Meow!'));api.control('Purr',()=>mood('Purr!'));api.control('Talk',()=>mood(['Hello, my friend!','What are you doing?','I am the boss around here!','Where is my fish?'][Math.floor(Math.random()*4)]));api.control('Sleep',()=>{billuMood='sleep';mood('Good night!')});api.control('Wake up',()=>{billuMood='happy';mood('Hey! I was dreaming!')});
+return {draw,step,act,pointer,inspect:()=>({mood:catMood,sleeping:billuMood==="sleep"})};
+}};
