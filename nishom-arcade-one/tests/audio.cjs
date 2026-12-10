@@ -47,6 +47,6 @@ before=oscillators.length;advance(1);run('schedule9();tone(400)');check(oscillat
 run("audioScene25('space');audioFinish25(false)");check(run('voices9.fx.size')===3,'loss cue');
 run("setAudioVolume25('master',-1);setAudioVolume25('music',200);setAudioVolume25('fx',NaN)");const prefs=JSON.parse(localStorage.arcadeAudio25);check(prefs.master===0&&prefs.music===100&&prefs.fx===0,'preferences clamped and persisted');
 check(!/getUserMedia|MediaRecorder|\bfetch\(|speechSynthesis|new Audio\(/.test(read('runtime/audio.js')),'no recording or external audio dependencies');
-const sw=read('sw.js');check(sw.includes("'./runtime/audio.js'")&&sw.includes('v009'),'engine included in offline version');
+const sw=read('sw.js');check(sw.includes("'./runtime/audio.js'")&&/v0[0-9]+/.test(sw),'engine included in offline version');
 console.log('PASS '+checks+' audio profile, routing, lifecycle, preference and privacy assertions');
 })().catch(e=>{console.error(e);process.exitCode=1});

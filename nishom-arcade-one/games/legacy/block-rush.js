@@ -8,7 +8,7 @@ api.metrics=['Lines '+Math.floor(score/100)];}
 function step(){if(dead||!ready)return;tick++;drop();}
 function act(k){if(dead)return;ready=true;if(k==='up'){let a=piece.a[0].map((_,i)=>piece.a.map(r=>r[i]).reverse());for(const kick of [0,-1,1,-2,2])if(!hit(piece.x+kick,piece.y,a)){piece.x+=kick;piece.a=a;tone(390);break}}else if(k==='down')drop();else if(k==='left'||k==='right'){let x=piece.x+(k==='left'?-1:1);if(!hit(x,piece.y,piece.a))piece.x=x}}
 function pointer(type,p,a){if(type==='move'&&a.direction){if(a.direction!=='up'||!a.moved)act(a.direction);a.moved=true;a.rebase()}if(type==='up'&&!a.moved)act('up')}
-board=Array.from({length:16},()=>Array(10).fill(0));newPiece();api.status='Ready — move or rotate, then fill a complete row.';
+board=Array.from({length:16},(_,r)=>Array.from({length:10},(_,c)=>r>=16-((api.challenge||1)-1)&&c!==(r*3)%10&&c!==(r*3+1)%10?1+(c%6):0));newPiece();api.status='Ready — move or rotate, then fill a complete row.';
 api.control('←','left');api.control('Rotate','up');api.control('↓','down');api.control('→','right');
 return {draw,step,act,pointer,inspect:()=>({board:board.map(r=>r.slice()),piece:{...piece,a:piece.a.map(r=>r.slice())}})};
 }};

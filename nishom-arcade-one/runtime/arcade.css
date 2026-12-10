@@ -10,3 +10,5 @@
 .tiles button span{flex:0 0 auto;line-height:1.12;overflow-wrap:anywhere;font-size:clamp(11px,3.2vw,16px)}
 .audio25 button{display:block;margin-top:12px;min-height:44px;padding:10px 14px;font-size:14px}
 .audio25 .audioStatus10{display:block;margin-top:6px;min-height:1.3em}
+
+.challenge25{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0;padding:8px 10px;background:#303a31;border-radius:10px}.challenge25 label{font-weight:700}.challenge25 select{background:#e9dec5;color:#28382b;padding:9px 5px;border:0;border-radius:6px;font:inherit;max-width:100%}.challenge25 p{flex:1 1 150px;font-size:13px;margin:0;color:#f4e8cf}.challenge25 button{padding:10px 14px;min-height:44px;background:#60815a}.challenge25 [hidden]{display:none}

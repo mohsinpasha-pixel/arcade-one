@@ -1,0 +1,13 @@
+# Level progression — 10 December 2026
+
+User playtest highlighted an important gap: some games had native difficulty milestones but the catalogue lacked an explicit and consistent level/success flow. Implemented a shared starter/challenge/expert selector for 24 games, a visible game-specific objective, clear completion feedback and a user-initiated Next level action. All levels are directly accessible; no persistent campaign, grinding, reward traps or mandatory continuation. Talking Milo is deliberately free play, not a skill challenge.
+
+## Implementation
+- Snake: apple objective and solid expert borders. Block Rush: seeded rows and row-clear targets. Flippy: gate widths and gate goals. Dino: target and flying obstacle timing/height. Maze: chaser count and full-board clear. Brick: different racks with rack-clear completion. Pong: stronger rival and longer expert match. Merge: actual tile goals. Fruit: slice goals and miss allowance. Bubble: progressively larger starting layouts and point goals. Candy: score and move budgets. Mole: score goal and decoy frequency. Balloon: pop goals and arrow budget. Rescue: pickup radius, wider search and chick count.
+- Space: target count, spawn cadence and shields. Bounce: trampoline width and stars. Pin: wheel count and collision tolerance. Road: denser traffic and distance goals. Sky: narrower platforms and height goals. Area: capture percentage and enemy cadence. Stack: base width and tower height. Mines: 6x6/7x7 and mine count, logically solvable first-click-safe layouts. Sudoku: 4x4/6x6 and fewer expert clues, unique solution. Solitaire: beginner guaranteed deal, classic draw-one and expert draw-three (classic random deals may be unsolvable).
+- Shared controls are local session state only. Restart retains the selected level; returning to the arcade and relaunching resets to Starter. No extra games. Cache v010 includes the controller.
+
+## Tests
+- 204 new progression assertions: initialize and exercise all 72 level configurations and Milo; verify model-level/layout changes, UI panel select/next/finish states, 98 first-click-safe and logically solvable higher-level mine configurations, actual wins on all three Space/Road/Sky challenge levels. The legacy host regression additionally exercises selected expert layout and synthetic score-threshold completion/Next action.
+- Total: 408 gameplay logic + 113 action + 313 legacy/cache + 119 artwork + 153 audio + 204 progression = 1,310 assertions passed.
+- Remaining gate: real browser/mobile playthrough of all levels, individual win/loss and replay flows, visual readability and difficulty balancing. Initialization/simulation does not certify every level as fully completed or balanced. Existing stable release untouched.

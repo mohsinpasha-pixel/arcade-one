@@ -22,6 +22,7 @@ const storage={setItem(k,v){this[k]=v},getItem(k){return this[k]??null}};
 const sandbox={Image:class{constructor(){this.complete=false;this.naturalWidth=0}},document,localStorage:storage,console,setTimeout(){},clearTimeout(){},setInterval(){},clearInterval(){},requestAnimationFrame:f=>{frames.set(++seq,f);return seq},cancelAnimationFrame:i=>frames.delete(i),addEventListener(){},performance:{now:()=>0}};sandbox.window=sandbox;
 const context=vm.createContext(sandbox);const run=s=>vm.runInContext(s,context,{timeout:5000});
 (async()=>{
+run(read('runtime/progression.js'));
 run(read('runtime/legacy-games.js'));
 run(read('runtime/audio.js'));
 sandbox.specs=(await import('../games/legacy/index.js')).legacyGames;run('registerLegacyGames(specs)');check(run('registry.size===15'),'15 registered controllers');
@@ -49,6 +50,7 @@ const advance=n=>run(`for(let i=0;i<${n};i++){if(dead)break;timer?.update()}`);
 const key=k=>run(`act('${k}')`);
 function touch(type,x,y,id=1){run(`pointerEvent('${type}',{pointerId:${id},button:0,clientX:${x},clientY:${y},preventDefault(){}})`)}
 function tap(x,y){touch('down',x,y);touch('up',x,y)}
+run("start('blocks',3)");check(run('active.inspect().board.flat().filter(Boolean).length===16'),'legacy host applies selected level');run('back()');run("start('snake',1);points(80);draw()");check(run('dead'),'legacy goal clear stops round');check(run('legacyChallenge25.root.children[2].hidden===false'),'next level action exposed after win');run('back()');
 startGame('snake');let a=snapshot();advance(5);check(snapshot().snake[0].x===a.snake[0].x,'snake ready gate');key('up');advance(1);check(snapshot().snake[0].y===a.snake[0].y-1,'snake directional move');run('togglePause()');a=snapshot();advance(5);check(snapshot().snake[0].y===a.snake[0].y,'snake paused');run('togglePause()');run('back()');
 startGame('blocks');a=snapshot();key('left');check(snapshot().piece.x===a.piece.x-1,'block movement');key('down');check(snapshot().piece.y===1,'block drop');advance(20);check(snapshot().board.flat().some(Boolean),'block locks into grid');run('back()');
 startGame('wing');a=snapshot();tap(150,180);advance(4);check(snapshot().bird.y<a.bird.y,'flap rises');advance(400);check(run('dead'),'flippy collision/loss');run('back()');
@@ -93,6 +95,7 @@ check(crypto.createHash('sha256').update(fs.readFileSync(path.join(root,'assets/
  for(const f of fs.readdirSync(path.join(root,'assets/game-art')))check(await request(scope+'assets/game-art/'+f)==='assets/game-art/'+f,'offline game art '+f);
  check(await request(scope+'games/scene-art.js')==='games/scene-art.js','offline scene renderer');
  check(await request(scope+'runtime/audio.js')==='runtime/audio.js','offline audio engine');
+ check(await request(scope+'runtime/progression.js')==='runtime/progression.js','offline level controller');
  check(await request('https://external.test/')===undefined,'out of scope not intercepted');
  console.log('PASS '+checks+' legacy lifecycle, physics, privacy, artwork and simulated cache assertions');
 })().catch(e=>{console.error(e);process.exitCode=1});

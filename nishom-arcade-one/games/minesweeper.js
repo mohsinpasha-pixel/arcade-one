@@ -14,13 +14,13 @@ export function generateMineLayout(first,n=6,count=5,rng=Math.random){
  const excluded=new Set([first,...adjacent(first,n)]),available=Array.from({length:n*n},(_,j)=>j).filter(j=>!excluded.has(j));
  for(let attempt=0;attempt<120;attempt++){const pool=available.slice(),set=new Set();while(set.size<count)set.add(pool.splice(Math.floor(rng()*pool.length),1)[0]);if(logicallySolvable(set,first,n))return set}
  // Guaranteed, independently checked edge-pattern fallback for the six-by-six starter board.
- for(let row=0;row<n;row++)for(let col=0;col<n;col++){const a=Array.from({length:n},(_,j)=>row*n+j).filter(i=>i!==row*n+col&&!excluded.has(i)).slice(0,count);if(a.length===count){const set=new Set(a);if(logicallySolvable(set,first,n))return set}}
+ for(let row=0;row<n;row++)for(let col=0;col<n;col++){const a=Array.from({length:n},(_,j)=>row*n+j).filter(i=>(count===n||i!==row*n+col)&&!excluded.has(i)).slice(0,count);if(a.length===count){const set=new Set(a);if(logicallySolvable(set,first,n))return set}}
  throw Error('No logically solvable starter board');
 }
 export const minesweeper = {
   id:'mines', title:'Minesweeper', category:'Puzzle', color:'#50634f', icon:'<g fill="#dbe4c6"><rect x="13" y="13" width="34" height="34" rx="5"/><rect x="53" y="13" width="34" height="34" rx="5"/><rect x="13" y="53" width="34" height="34" rx="5"/></g><rect x="53" y="53" width="34" height="34" rx="5" fill="#e9c577"/><path d="M64 77V58l16 6-16 6" stroke="#984851" stroke-width="4" fill="none"/><text x="30" y="37" font-size="24" text-anchor="middle" fill="#4c7252">1</text>',
   create(host){
-    let n=6, count=5, cells=[], mines=null, flags=new Set(), shown=new Set(), mode='reveal', done=false;
+    const challenge=host.challenge||1;let n=challenge===1?6:7, count=[5,6,7][challenge-1], cells=[], mines=null, flags=new Set(), shown=new Set(), mode='reveal', done=false;
     const board=host.element('div','puzzle-grid'), info=host.element('p','game-hint'), controls=host.element('div','puzzle-actions');
     host.stage.append(info,board,controls);
     const reveal=host.button('Reveal',()=>{mode='reveal';refreshMode()},controls), flag=host.button('Mark flag',()=>{mode='flag';refreshMode()},controls);

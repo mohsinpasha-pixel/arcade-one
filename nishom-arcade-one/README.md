@@ -21,3 +21,5 @@ Gameplay changes and verification matrix: [GAMEPLAY-QA.md](GAMEPLAY-QA.md). The 
 Artwork: 25 original offline SVG illustrations in `assets/game-art/`, shared scene renderer in `games/scene-art.js`. Run `node tests/artwork.cjs` alongside every gameplay regression. See [ARTWORK-QA.md](ARTWORK-QA.md) for the source pass and remaining visual acceptance gates.
 
 Audio: original 26-track procedural score and 25 effect profiles in `runtime/audio.js`. Run `node tests/audio.cjs` alongside all regressions; [AUDIO-QA.md](AUDIO-QA.md) records what is tested and the remaining real-device listening gate.
+
+Progression: 24 games have three immediately selectable levels with different objectives and game rules; Milo remains free play. See [PROGRESSION-QA.md](PROGRESSION-QA.md) and run `node tests/progression.mjs` with all regressions.

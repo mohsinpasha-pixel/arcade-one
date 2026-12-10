@@ -10,7 +10,7 @@ export function makeAction(spec){
   const hint=host.element('p','game-hint');hint.textContent=spec.hint;
   const canvas=host.element('canvas','action-canvas');canvas.width=W;canvas.height=H;canvas.setAttribute('aria-label',spec.hint);
   const controls=host.element('div','puzzle-actions');host.stage.append(hint,canvas,controls);let g=canvas.getContext('2d'),model,frame,last=null,acc=0,done=false,pointer=null,ready=false;
-  const api={score:n=>host.score(n),sound:f=>host.sound(f),finish:(win,msg)=>{if(!done){done=true;host.finish(win,msg)}}};
+  const api={get challenge(){return host.challenge||1},score:n=>host.score(n),sound:f=>host.sound(f),finish:(win,msg)=>{if(!done){done=true;host.finish(win,msg)}}};
   function release(){const id=pointer;pointer=null;if(id!==null){try{canvas.releasePointerCapture?.(id)}catch{}}}
   function render(){model.draw(g);if(!ready&&!done){panel(g,23,178,274,44,'#f2e7c9ee');label(g,'Tap or use a control to begin',160,205,14)}}
   function reset(){if(frame!=null)cancelAnimationFrame(frame);release();done=false;ready=false;last=null;acc=0;model=spec.model(api);render();frame=requestAnimationFrame(tick)}
