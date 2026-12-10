@@ -1,6 +1,6 @@
 const PREFIX='nishom-dedicated-';
-const CACHE=PREFIX+'v002';
-const FILES=['./','./index.html','./manifest.webmanifest','./icon.svg'];
+const CACHE=PREFIX+'v003';
+const FILES=['./','./index.html','./manifest.webmanifest','./icon.svg','./games/catalog.js','./games/catalog.css','./games/minesweeper.js','./games/sudoku.js','./games/stack-up.js'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES))));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith(PREFIX)&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
