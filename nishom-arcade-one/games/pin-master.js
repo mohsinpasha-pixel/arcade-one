@@ -1,0 +1,8 @@
+import {makeAction,circle,panel,label,W,H} from './action-core.js';
+const TAU=Math.PI*2, angleGap=(a,b)=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)));
+export const pinMaster=makeAction({id:'pin',title:'Pin Master',category:'Skill',color:'#67604b',icon:'<circle cx="50" cy="40" r="27" fill="#e9c98c"/><g stroke="#f3e4c7" stroke-width="5" stroke-linecap="round"><path d="M50 66v25M23 40H8M69 21l13-13"/></g><circle cx="50" cy="40" r="8" fill="#8b7356"/>',hint:'Tap Launch to attach pins to the spinning wheel. Leave room between every pin.',buttons:[['Launch pin','fire']],model(api){
+ let angle=0,pins=[0,Math.PI],fly=null,score=0,level=1,done=false;
+ function launch(){if(!done&&fly===null)fly=335}
+ function pin(g,a){let cx=160,cy=155;g.strokeStyle='#6b6050';g.lineWidth=4;g.beginPath();g.moveTo(cx+Math.cos(a)*53,cy+Math.sin(a)*53);g.lineTo(cx+Math.cos(a)*86,cy+Math.sin(a)*86);g.stroke();circle(g,cx+Math.cos(a)*86,cy+Math.sin(a)*86,7,'#b66a6a')}
+ return{input(k){if(k==='fire'||k==='tap')launch()},step(dt){angle=(angle+dt*(level===2?-1:1)*(1.0+level*.2))%TAU;if(fly!==null){fly-=350*dt;if(fly<=241){const a=Math.PI/2-angle;if(pins.some(p=>angleGap(p,a)<.24)){done=true;api.finish(false,'Two pins met. Try another wheel!')}else{pins.push(a);api.score(++score);api.sound(600);if(score>=15){done=true;api.finish(true,'Three wheels completed!')}else if(score%5===0){level++;pins=[0,Math.PI]}}fly=null}}},draw(g){panel(g,0,0,W,H,'#e5dbc1');circle(g,160,155,55,'#d2b47e');circle(g,160,155,43,'#e7cb98');for(const p of pins)pin(g,p+angle);label(g,String(score===15?0:5-score%5),160,166,30,'#6b5946');if(!done){const y=fly??335;panel(g,158,y-24,4,24,'#6b6050');circle(g,160,y,7,'#b66a6a')}label(g,'WHEEL '+level+' • PINS '+score+'/15',160,24)}}
+}});
