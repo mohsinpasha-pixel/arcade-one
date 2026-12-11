@@ -1,0 +1,13 @@
+# Engineering workflow — MPStack
+
+Apply this workflow inside this dedicated product directory, in addition to the existing README, LAUNCH_PLAN, PROGRESS, GAMEPLAY-QA and other QA instructions. It does not change the approved catalogue, branding, release gates, deployment authorization, or branch/path restrictions.
+
+1. Recover current branch, progress, open acceptance issues, and relevant code/tests. Keep stable root and beta untouched.
+2. Define a measurable acceptance check for a bounded improvement; prioritize child-first gameplay, responsiveness, audio, accessibility, privacy and launch readiness per current user directives.
+3. Make the smallest coherent implementation, with focused regression tests. Avoid unrelated refactoring, unnecessary features, dependencies and speculative abstractions.
+4. Rerun affected checks and the full existing regression suite after every change. Check actual browser/mobile/offline flows where available; distinguish simulations from runtime/device evidence. Do not lower gates because a tool is blocked.
+5. Review the diff for correctness, security, privacy, data integrity, lifecycle cleanup, UX, and unintended behavior. Fix regressions before promotion.
+6. For tuning, establish a baseline and comparison metric, change one meaningful variable at a time, retain measured improvements only with regression guardrails, and log rejected experiments.
+7. Save only authorized scoped changes. Update PROGRESS and QA documentation with exact checks/results, commit references, unresolved risks and next steps. Do not promote, merge or deploy without existing authorization and satisfied gates.
+
+The MPStack personal skill adds detailed playbooks when available. This portable policy remains usable without that skill or any external runtime. Inspired by GStack (https://github.com/garrytan/gstack), PStack (https://github.com/cursor/plugins/tree/main/pstack), Matt Pocock (https://github.com/mattpocock/skills) and Karpathy AutoResearch (https://github.com/karpathy/autoresearch).
