@@ -40,18 +40,18 @@ const fxProfiles25={
  road:['triangle',.13,.47,.10],sky:['sine',.19,1.63,.11],area:['triangle',.10,1.12,.12],
  solitaire:['triangle',.11,.88,.08]
 };
-let soundOn=true,ac=null,masterBus9=null,musicBus9=null,fxBus9=null,limiter9=null,musicTimer9=null,unlockPromise9=null;
+let soundOn=true,ac=null,masterBus9=null,musicBus9=null,fxBus9=null,auditionBus9=null,limiter9=null,musicTimer9=null,unlockPromise9=null;
 let key9='home',next9=0,step9=0,audioPaused9=false,audioEnded9=false,lastFx9=-Infinity,voiceDuck9=0;
-const voices9={music:new Set(),fx:new Set()},voiceGains9=new WeakMap();
+const voices9={music:new Set(),fx:new Set(),test:new Set()},voiceGains9=new WeakMap();
 const audioPrefs25={master:85,music:75,fx:80};
 // Calibrate the quiet synth mix while retaining independent user preferences.
 const MIX25={music:1.65,fx:2};
 const clampAudio25=v=>Number.isFinite(Number(v))?Math.max(0,Math.min(100,Number(v))):0;
-try{const saved=JSON.parse(localStorage.arcadeAudio25||'{}');for(const k of Object.keys(audioPrefs25))if(Number.isFinite(saved[k]))audioPrefs25[k]=clampAudio25(saved[k])}catch{}
-function saveAudio25(){try{localStorage.arcadeAudio25=JSON.stringify(audioPrefs25)}catch{}}
+try{const saved=JSON.parse(localStorage.nishomDedicatedAudio25||localStorage.arcadeAudio25||'{}');for(const k of Object.keys(audioPrefs25))if(Number.isFinite(saved[k]))audioPrefs25[k]=clampAudio25(saved[k]);if(!localStorage.nishomDedicatedAudio25)saveAudio25()}catch{}
+function saveAudio25(){try{localStorage.nishomDedicatedAudio25=JSON.stringify(audioPrefs25)}catch{}}
 function audio9(){
  if(ac)return ac;
- try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;ac=new C();masterBus9=ac.createGain();musicBus9=ac.createGain();fxBus9=ac.createGain();masterBus9.gain.value=0;musicBus9.gain.value=0;fxBus9.gain.value=0;musicBus9.connect(masterBus9);fxBus9.connect(masterBus9);limiter9=ac.createDynamicsCompressor();limiter9.threshold.value=-9;limiter9.knee.value=6;limiter9.ratio.value=20;limiter9.attack.value=.003;limiter9.release.value=.15;masterBus9.connect(limiter9);limiter9.connect(ac.destination);applyAudio25();return ac}catch{ac=null;return null}
+ try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;ac=new C();masterBus9=ac.createGain();musicBus9=ac.createGain();fxBus9=ac.createGain();auditionBus9=ac.createGain();auditionBus9.gain.value=0;masterBus9.gain.value=0;musicBus9.gain.value=0;fxBus9.gain.value=0;musicBus9.connect(masterBus9);fxBus9.connect(masterBus9);limiter9=ac.createDynamicsCompressor();limiter9.threshold.value=-9;limiter9.knee.value=6;limiter9.ratio.value=20;limiter9.attack.value=.003;limiter9.release.value=.15;masterBus9.connect(limiter9);auditionBus9.connect(limiter9);limiter9.connect(ac.destination);applyAudio25();return ac}catch{ac=null;return null}
 }
 // Stop queued notes when a scene changes or the user mutes/backgrounds the app.
 function stopVoices9(kind){for(const o of voices9[kind]){try{const t=ac.currentTime,gain=voiceGains9.get(o);if(gain){gain.cancelScheduledValues(t);gain.setTargetAtTime(.0001,t,.004)}o.stop(t+.025)}catch{}}voices9[kind].clear()}
@@ -64,14 +64,18 @@ function applyAudio25(){
  setBus9(fxBus9,off||!soundOn?0:audioPrefs25.fx/100*MIX25.fx);
  if(off||audioPrefs25.music===0||audioEnded9){stopVoices9('music');next9=0}
  if(off||audioPrefs25.fx===0||!soundOn)stopVoices9('fx');
+ // Explicit sound previews are isolated from paused game audio, but respect both mute sliders.
+ const testOff=document.hidden||!audioPrefs25.master||!audioPrefs25.fx||!soundOn;
+ setBus9(auditionBus9,testOff?0:audioPrefs25.master/100*audioPrefs25.fx/100*MIX25.fx);
+ if(testOff)stopVoices9('test');
 }
 function setAudioVolume25(k,v){if(!(k in audioPrefs25))return;audioPrefs25[k]=clampAudio25(v);saveAudio25();applyAudio25()}
 function voice9(kind,hz,t,d,w,peak,endHz=hz){
- if(!ac||ac.state!=='running'||document.hidden||audioPaused9||audioPrefs25.master===0||audioPrefs25[kind==='music'?'music':'fx']===0)return;
- if(voices9[kind].size>=(kind==='music'?48:12))return;
+ if(!ac||ac.state!=='running'||document.hidden||(audioPaused9&&kind!=='test')||audioPrefs25.master===0||audioPrefs25[kind==='music'?'music':'fx']===0)return;
+ if(voices9[kind].size>=(kind==='music'?48:kind==='test'?6:12))return;
  t=Math.max(ac.currentTime,t);hz=Math.max(50,Math.min(3000,Number(hz)||440));endHz=Math.max(50,Math.min(3000,Number(endHz)||hz));d=Math.max(.035,Math.min(2,d));
  const o=ac.createOscillator(),a=ac.createGain();o.type=w;o.frequency.setValueAtTime(hz,t);if(endHz!==hz)o.frequency.exponentialRampToValueAtTime(endHz,t+d*.86);
- a.gain.setValueAtTime(.0001,t);a.gain.linearRampToValueAtTime(peak,t+Math.min(.012,d*.2));a.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(a);a.connect(kind==='music'?musicBus9:fxBus9);voices9[kind].add(o);voiceGains9.set(o,a.gain);
+ a.gain.setValueAtTime(.0001,t);a.gain.linearRampToValueAtTime(peak,t+Math.min(.012,d*.2));a.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(a);a.connect(kind==='music'?musicBus9:kind==='test'?auditionBus9:fxBus9);voices9[kind].add(o);voiceGains9.set(o,a.gain);
  o.onended=()=>{voices9[kind].delete(o);try{o.disconnect();a.disconnect()}catch{}};o.start(t);o.stop(t+d+.025)
 }
 const hz9=m=>440*Math.pow(2,(m-69)/12);
@@ -100,19 +104,19 @@ function unlock9(){
  if(ac.state==='running'){if(!musicTimer9)musicTimer9=setInterval(()=>{try{schedule9()}catch{}},35);schedule9();return Promise.resolve(true)}
  unlockPromise9=(async()=>{try{await ac.resume();if(ac.state!=='running')return false;if(!musicTimer9)musicTimer9=setInterval(()=>{try{schedule9()}catch{}},35);applyAudio25();schedule9();audioStatus10('Sound ready');return true}catch{return false}finally{unlockPromise9=null}})();return unlockPromise9
 }
-function audioScene25(id){if(!tracks9[id])id='home';if(ac){stopVoices9('music');stopVoices9('fx')}key9=id;step9=0;next9=0;audioPaused9=false;audioEnded9=false;lastFx9=-Infinity;applyAudio25();schedule9()}
-function audioPause25(paused){audioPaused9=!!paused;applyAudio25();if(!paused){next9=0;schedule9()}}
+function audioScene25(id){if(!tracks9[id])id='home';if(ac){stopVoices9('music');stopVoices9('fx');stopVoices9('test')}key9=id;step9=0;next9=0;audioPaused9=false;audioEnded9=false;lastFx9=-Infinity;applyAudio25();schedule9()}
+function audioPause25(paused){audioPaused9=!!paused;if(ac)stopVoices9('test');applyAudio25();if(!paused){next9=0;schedule9()}}
 function tone(f=520){if(!soundOn||!ac||ac.state!=='running'||audioPaused9||audioEnded9||document.hidden||!audioPrefs25.master||!audioPrefs25.fx)return;const t=ac.currentTime;if(t-lastFx9<.035)return;lastFx9=t;let [w,d,s,p]=fxProfiles25[key9]||fxProfiles25.snake;if(key9==='space'&&f===350){d=.065;p=.042;s=.38;}f=Math.max(80,Math.min(1800,Number(f)||520));voice9('fx',f,t,d,w,p,f*s);if(['candy','merge','rescue','sky'].includes(key9)&&f>400)voice9('fx',f*1.5,t+.045,d*.8,'sine',p*.35)}
 function audioFinish25(win){if(audioEnded9)return;audioEnded9=true;applyAudio25();if(!ac||!soundOn)return;const t=ac.currentTime,notes=win?[60,64,67,72]:[64,60,55];notes.forEach((n,i)=>voice9('fx',hz9(n),t+i*.12,.24,'triangle',.075))}
 function catSound(mood){if(!soundOn||!ac||ac.state!=='running'||audioPaused9||audioEnded9||document.hidden||!audioPrefs25.master||!audioPrefs25.fx)return;const t=ac.currentTime;if(t-lastFx9<.035)return;lastFx9=t;if(mood==='sleep'||mood==='purr'){for(let i=0;i<3;i++)voice9('fx',120,t+i*.14,.18,'sine',.07,85)}else{voice9('fx',430,t,.16,'triangle',.09,680);voice9('fx',680,t+.12,.28,'sine',.075,250)}}
-async function testAudio10(){if(!await unlock9()||audioPaused9)return;const t=ac.currentTime;[60,64,67].forEach((n,i)=>voice9('fx',hz9(n),t+i*.20,.19,'triangle',.09));audioStatus10(audioPrefs25.master&&audioPrefs25.fx?'Sound test played':'Sound test muted')}
-function mountAudio25(details){
- details.className='audio25';const summary=document.createElement('summary');summary.textContent='Sound settings';details.append(summary);
+async function testAudio10(){if(!await unlock9())return;stopVoices9('test');const t=ac.currentTime,enabled=!!(audioPrefs25.master&&audioPrefs25.fx&&soundOn&&!document.hidden);if(enabled)[60,64,67].forEach((n,i)=>voice9('test',hz9(n),t+i*.20,.19,'triangle',.09));audioStatus10(enabled?'Sound test played':'Sound test muted')}
+function mountAudio25(details,onOpen){
+ details.className='audio25';const summary=document.createElement('summary');summary.textContent='Sound settings';details.append(summary);details.addEventListener('toggle',()=>{if(details.open){onOpen?.()}else if(ac)stopVoices9('test')});
  for(const [k,label] of [['master','Master volume'],['music','Music'],['fx','Effects']]){const row=document.createElement('label'),input=document.createElement('input'),out=document.createElement('output');input.type='range';input.min=0;input.max=100;input.step=1;input.dataset.audio25=k;input.setAttribute('aria-label',label);row.append(label,input,out);details.append(row);input.addEventListener('input',()=>{setAudioVolume25(k,input.value);unlock9()})}
  const test=document.createElement('button');test.type='button';test.textContent='Test sound';test.addEventListener('click',testAudio10);details.append(test);
  const status=document.createElement('small');status.className='audioStatus10';status.setAttribute('role','status');status.textContent='Sound begins after interaction';details.append(status);return details
 }
-for(const panel of document.querySelectorAll('.audioStatus10'))panel.parentElement.replaceWith(mountAudio25(document.createElement('details')));
+for(const panel of document.querySelectorAll('.audioStatus10')){const inPlay=panel.closest('#play');panel.parentElement.replaceWith(mountAudio25(document.createElement('details'),inPlay?()=>{if(validInput())togglePause()}:undefined))}
 document.getElementById('sound').hidden=true;applyAudio25();
 // First genuine interaction is required; the score never starts at page load.
 for(const event of ['pointerdown','click','keydown'])window.addEventListener(event,()=>{if(!ac||ac.state!=='running')unlock9()},{capture:true,passive:true});

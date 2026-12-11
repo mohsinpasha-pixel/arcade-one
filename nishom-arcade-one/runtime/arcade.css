@@ -12,3 +12,11 @@
 .audio25 .audioStatus10{display:block;margin-top:6px;min-height:1.3em}
 
 .challenge25{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0;padding:8px 10px;background:#303a31;border-radius:10px}.challenge25 label{font-weight:700}.challenge25 select{background:#e9dec5;color:#28382b;padding:9px 5px;border:0;border-radius:6px;font:inherit;max-width:100%}.challenge25 p{flex:1 1 150px;font-size:13px;margin:0;color:#f4e8cf}.challenge25 button{padding:10px 14px;min-height:44px;background:#60815a}.challenge25 [hidden]{display:none}
+
+/* Compact round actions stay discoverable above the game, rather than below a tall canvas. */
+.round-actions{display:flex;gap:8px;justify-content:flex-end;align-items:center;margin:6px 0}
+.round-actions button{min-height:44px;padding:9px 15px;flex:0 1 auto;font-weight:700}
+.round-actions button:first-child{background:#45624b}
+.round-actions button:disabled{opacity:.45;cursor:default}
+#c:focus-visible,.modular-stage:focus-visible{outline:2px solid #e1b15e;outline-offset:2px}
+@media(max-width:360px){body{padding:10px}.tiles{gap:8px}.round-actions{margin:4px 0}.round-actions button{padding:8px 12px}}

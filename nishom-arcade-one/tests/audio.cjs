@@ -21,7 +21,7 @@ check(contexts.length===0&&oscillators.length===0,'no autoplay/audio context on 
 check(run('Object.keys(tracks9).length')===26,'home plus 25 tracks');check(run('Object.keys(fxProfiles25).length')===25,'25 effect profiles');
 check(run('new Set(Object.values(tracks9).map(x=>JSON.stringify(x))).size')===26,'distinct musical arrangements');
 check(run('new Set(Object.values(fxProfiles25).map(x=>JSON.stringify(x))).size')===25,'distinct effect profiles');
-check(slides.every(x=>x.value===String(JSON.parse(localStorage.arcadeAudio25)[x.dataset.audio25])),'all nine sliders restored');
+check(localStorage.nishomDedicatedAudio25===localStorage.arcadeAudio25,'migrate existing volume without changing old edition key');check(slides.every(x=>x.value===String(JSON.parse(localStorage.arcadeAudio25)[x.dataset.audio25])),'all nine sliders restored');
 await run('unlock9()');check(contexts.length===1&&timers.length===1,'one context and scheduler');
 await run('unlock9()');check(contexts.length===1&&timers.length===1,'repeat gesture idempotent');
 check(run('musicBus9.next===masterBus9&&fxBus9.next===masterBus9&&masterBus9.next===limiter9&&limiter9.next===ac.destination'),'separate output buses into master');
@@ -43,7 +43,12 @@ run("setAudioVolume25('master',75);setAudioVolume25('music',0)");before=oscillat
 run("audioScene25('pong');tone(500)");check(oscillators.length>before,'FX independent of music');
 run("setAudioVolume25('fx',0);setAudioVolume25('music',65)");advance(.5);before=oscillators.length;run('tone(500)');check(oscillators.length===before&&run('fxBus9.gain.value')===0,'FX independent mute');
 run("setAudioVolume25('fx',75);audioPause25(true)");before=oscillators.length;advance(2);run('tone(500)');check(oscillators.length===before&&run('masterBus9.gain.value')===0,'pause silences');
-run('audioPause25(false)');check(run('masterBus9.gain.value')>0,'resume restores');
+await run('testAudio10()');check(run('voices9.test.size')===3&&run('voices9.music.size')===0&&run('masterBus9.gain.value')===0&&run('auditionBus9.gain.value')>0,'explicit sound preview while paused, no game music');
+check(oscillators.slice(-3).every(o=>o.next.next===run('auditionBus9')),'preview has its own compressed bus');
+run("setAudioVolume25('master',0)");check(run('voices9.test.size')===0&&run('auditionBus9.gain.value')===0,'preview respects master mute');
+await run('testAudio10()');check(run('voices9.test.size')===0,'muted preview is silent');
+run("setAudioVolume25('master',75)");await run('testAudio10()');check(run('voices9.test.size')===3,'unmuted preview works without resuming game');
+run('audioPause25(false)');check(run('voices9.test.size')===0,'resuming clears preview');check(run('masterBus9.gain.value')>0,'resume restores');
 document.hidden=true;events.visibilitychange();before=oscillators.length;advance(20);run('tone(500)');check(oscillators.length===before&&run('masterBus9.gain.value')===0,'background silent and no backlog');
 document.hidden=false;events.visibilitychange();check(oscillators.length-before<10,'foreground resumes without note storm');
 run("audioScene25('billu');catSound('happy')");check(run('voices9.fx.size')===2,'Milo expressive meow synthesis');
@@ -51,7 +56,7 @@ advance(.8);run("catSound('sleep')");check(run('voices9.fx.size')===3,'Milo purr
 run("audioScene25('space');audioFinish25(true)");check(run('voices9.music.size')===0&&run('voices9.fx.size')===4,'win cue and music stop');
 before=oscillators.length;advance(1);run('schedule9();tone(400)');check(oscillators.length===before,'finished session stays quiet');
 run("audioScene25('space');audioFinish25(false)");check(run('voices9.fx.size')===3,'loss cue');
-run("setAudioVolume25('master',-1);setAudioVolume25('music',200);setAudioVolume25('fx',NaN)");const prefs=JSON.parse(localStorage.arcadeAudio25);check(prefs.master===0&&prefs.music===100&&prefs.fx===0,'preferences clamped and persisted');
+run("setAudioVolume25('master',-1);setAudioVolume25('music',200);setAudioVolume25('fx',NaN)");const prefs=JSON.parse(localStorage.nishomDedicatedAudio25);check(prefs.master===0&&prefs.music===100&&prefs.fx===0,'preferences clamped and persisted');check(localStorage.arcadeAudio25==='{"master":75,"music":65,"fx":75}','stable or beta volume key not overwritten');
 check(!/getUserMedia|MediaRecorder|\bfetch\(|speechSynthesis|new Audio\(/.test(read('runtime/audio.js')),'no recording or external audio dependencies');
 const sw=read('sw.js');check(sw.includes("'./runtime/audio.js'")&&/v0[0-9]+/.test(sw),'engine included in offline version');
 console.log('PASS '+checks+' audio profile, routing, lifecycle, preference and privacy assertions');

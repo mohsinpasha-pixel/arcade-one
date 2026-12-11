@@ -7,8 +7,19 @@ function matches(){let a=new Set();for(let y=0;y<8;y++)for(let x=0;x<8;x++){let 
 function swap(a,b){let y=a>>3,x=a%8,Y=b>>3,X=b%8;[candies[y][x],candies[Y][X]]=[candies[Y][X],candies[y][x]]}
 function possible(){for(let i=0;i<64;i++)for(let j of [i%8<7?i+1:-1,i<56?i+8:-1])if(j>=0){swap(i,j);let ok=matches().size;swap(i,j);if(ok)return true}return false}
 function fill(){for(let attempt=0;attempt<100;attempt++){candies=Array.from({length:8},()=>Array(8).fill(0));for(let y=0;y<8;y++)for(let x=0;x<8;x++){let allowed=[0,1,2,3,4,5].filter(v=>!((x>1&&v===candies[y][x-1]&&v===candies[y][x-2])||(y>1&&v===candies[y-1][x]&&v===candies[y-2][x])));candies[y][x]=allowed[Math.floor(Math.random()*allowed.length)]}if(possible())return}candies=Array.from({length:8},(_,y)=>Array.from({length:8},(_,x)=>(x+2*y)%6));candies[0][2]=0;candies[1][1]=0}
-function info(){ api.status=`Level ${level} • ${moves} moves • Target ${target}. Tap two adjacent candies or swipe.` }
-function choose(i){hint=[];if(dead||i<0||i>=64)return;if(selected===null){selected=i;return}let a=selected;selected=null;if(Math.abs((a>>3)-(i>>3))+Math.abs(a%8-i%8)!==1){selected=i;return}swap(a,i);let m=matches();if(!m.size){swap(a,i);api.status="No match! Swap two neighbors to form a line of 3 or more.";return}moves--;let combo=1;while(m.size&&combo<=20){points(m.size*10*combo++);for(let j of m)candies[j>>3][j%8]=-1;for(let x=0;x<8;x++){let col=candies.map(r=>r[x]).filter(v=>v>=0);while(col.length<8)col.unshift(rand());for(let y=0;y<8;y++)candies[y][x]=col[y]}m=matches()}if(m.size)fill();if(score>=target){if(api.challenge){end('Candy goal complete!');return}level++;target=score+500+level*150;moves=25;fill()}else if(!moves){end();return}else if(!possible())fill();info()}
+function info(message="Tap two adjacent candies or swipe."){ api.status=`Level ${level} • ${moves} moves • Need ${Math.max(0,target-score)}. ${message}` }
+function choose(i){
+ if(dead||i<0||i>=64)return;hint=[];
+ if(selected===null){selected=i;info('Now choose a neighbouring candy.');return}
+ let a=selected;selected=null;if(a===i){info();return}if(Math.abs((a>>3)-(i>>3))+Math.abs(a%8-i%8)!==1){selected=i;info('Choose a candy next to this one.');return}
+ swap(a,i);let m=matches();if(!m.size){swap(a,i);info("No match — try another pair. You keep your move.");return}
+ moves--;let combo=1,cleared=0,reshuffled=false;while(m.size&&combo<=20){cleared+=m.size;points(m.size*10*combo++);for(let j of m)candies[j>>3][j%8]=-1;for(let x=0;x<8;x++){let col=candies.map(r=>r[x]).filter(v=>v>=0);while(col.length<8)col.unshift(rand());for(let y=0;y<8;y++)candies[y][x]=col[y]}m=matches()}
+ if(m.size){fill();reshuffled=true}
+ if(score>=target){if(api.challenge){end('Candy goal complete!');return}level++;target=score+500+level*150;moves=25;fill();info('Great! A fresh board awaits.');return}
+ if(!moves){end('Out of moves — try again.');return}
+ if(!possible()){fill();reshuffled=true}
+ info(`Nice! ${cleared} candies matched${combo>2?' in '+(combo-1)+' cascades':''}.${reshuffled?' Fresh board — moves kept.':''}`);
+}
 function candyShape(v,x,y){g.save();g.translate(x,y);g.fillStyle=colors[v];g.beginPath();if(v===0)g.arc(0,0,12,0,7);if(v===1)g.roundRect(-12,-12,24,24,5);if(v===2){g.moveTo(0,-14);g.lineTo(13,0);g.lineTo(0,14);g.lineTo(-13,0);g.closePath()}if(v===3)g.ellipse(0,0,9,14,-.65,0,7);if(v===4){for(let i=0;i<10;i++){let a=i*Math.PI/5-Math.PI/2,r=i%2?7:14;g.lineTo(Math.cos(a)*r,Math.sin(a)*r)}g.closePath()}if(v===5){g.moveTo(0,-13);g.lineTo(12,9);g.lineTo(-12,9);g.closePath()}g.fill();g.strokeStyle='#ffffff88';g.lineWidth=1.5;g.stroke();ellipse(-4,-5,4,2,'#ffffff99');g.restore()}
 function hintPair(){for(let i=0;i<64;i++)for(let j of [i%8<7?i+1:-1,i<56?i+8:-1])if(j>=0){swap(i,j);let ok=matches().size;swap(i,j);if(ok)return [i,j]}return []}
 function cell(p){let a=Math.floor((p.x-6)/36),b=Math.floor((p.y-26)/36);return a>=0&&a<8&&b>=0&&b<8?b*8+a:-1}
@@ -18,6 +29,6 @@ function step(){if(dead)return;}
 function act(k){if(dead)return;keyboard=true;if(k==='fire'){choose(cursor);return}const x=cursor%8,y=cursor>>3;cursor=Math.max(0,Math.min(7,y+(k==='up'?-1:k==='down'?1:0)))*8+Math.max(0,Math.min(7,x+(k==='left'?-1:k==='right'?1:0)))}
 function pointer(type,p,a){if(type==='down')a.cell=cell(p);if(type==='up'&&a.cell>=0){const dir=a.direction;if(dir){let x=a.cell%8,y=a.cell>>3;let v={left:[-1,0],right:[1,0],up:[0,-1],down:[0,1]}[dir];x+=v[0];y+=v[1];if(x>=0&&x<8&&y>=0&&y<8){selected=a.cell;choose(y*8+x)}}else choose(a.cell)}}
 fill();info();
-api.control('Show hint',()=>{hint=hintPair()});
+api.control('Show hint',()=>{if(dead)return;selected=null;hint=hintPair();if(hint.length){const pos=i=>`row ${(i>>3)+1}, column ${i%8+1}`;info('Try the highlighted pair: '+pos(hint[0])+' and '+pos(hint[1])+'.')}});
 return {draw,step,act,pointer,inspect:()=>({board:candies.map(r=>r.slice()),selected,moves,level,target}),choose};
 }};

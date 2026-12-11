@@ -6,7 +6,7 @@
   const markPlayed=id=>{if(!id)return;current=id;recent=[id,...recent.filter(x=>x!==id)].slice(0,25);write('nishomRecent',recent);sync()};
   const sync=()=>{for(const b of document.querySelectorAll('.favourite')){const selected=favourites.includes(current);b.setAttribute('aria-pressed',String(selected));b.textContent=selected?'★ Favourited':'☆ Favourite'}};
   const oldStart=start;
-  start=function(id){oldStart(id);markPlayed(id)};
+  start=function(id,...args){if(!registry.has(id))return;oldStart(id,...args);markPlayed(id)};
   document.addEventListener('DOMContentLoaded',()=>{
     const filters=document.getElementById('filters');
     const note=document.createElement('p');note.className='library-note';note.textContent='25 games · No accounts, ads or tracking. Scores and settings stay on this device.';

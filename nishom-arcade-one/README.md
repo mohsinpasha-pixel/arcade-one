@@ -23,3 +23,7 @@ Artwork: 25 original offline SVG illustrations in `assets/game-art/`, shared sce
 Audio: original 26-track procedural score and 25 effect profiles in `runtime/audio.js`. Run `node tests/audio.cjs` alongside all regressions; [AUDIO-QA.md](AUDIO-QA.md) records what is tested and the remaining real-device listening gate.
 
 Progression: 24 games have three immediately selectable levels with different objectives and game rules; Milo remains free play. See [PROGRESSION-QA.md](PROGRESSION-QA.md) and run `node tests/progression.mjs` with all regressions.
+
+
+## MPStack regression additions (12 December 2026)
+Run the original Node suites and these five focused suites on **every** affected change and full hourly regression: `node tests/mp-classic.mjs`, `node tests/mp-puzzle.mjs`, `node tests/mp-casual.mjs`, `node tests/mp-action.mjs`, `node tests/mp-integration.cjs`. Also run `node tests/runtime.test.mjs` and JS syntax checks. The authoritative implementation/verification evidence and per-game status live in GAMEPLAY-QA.md and PROGRESS.md. See commit `124da2861b18855872f140636fcdb99b7e898491` for v012. Graphical managed local preview verified all 25 lifecycle and origin-stopped reload; physical installation/device and full real playthrough gates remain open.
