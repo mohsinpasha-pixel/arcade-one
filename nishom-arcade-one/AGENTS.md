@@ -15,3 +15,7 @@ The MPStack personal skill adds detailed playbooks when available. This portable
 ## MPStack 2.0 specialists
 
 Use @mp-design for child-first interface, artwork presentation and accessibility; @mp-qa for gameplay, audio, browser, mobile, cache and regression evidence; @mp-security for child privacy, permissions and dependency checks; @mp-memory for authoritative baseline and progress/QA continuity; and @mp-orchestrator for bounded sequential or explicitly authorized coordinated work. Use only relevant modules. If unavailable, apply the equivalent core workflow above. No new runtime, agent delegation, scope, permissions, schedule or deployment authority is implied.
+
+## Private domain boundary
+
+Arcade One belongs exclusively to MP Studio (private ventures). Use @mp-studio when available and only authorized Arcade One data, assets, code, storage and credentials. Never import or access official institutional records, official branding or unrelated project materials. Shared MP skills supply methods only; they do not authorize data transfer, common storage, or new access. Existing project-specific release and verification gates remain unchanged.
