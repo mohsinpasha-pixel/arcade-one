@@ -23,14 +23,29 @@ export const minesweeper = {
     const challenge=host.challenge||1;let n=challenge===1?6:7, count=[5,6,7][challenge-1], cells=[], mines=null, flags=new Set(), shown=new Set(), mode='reveal', done=false;
     const board=host.element('div','puzzle-grid'), info=host.element('p','game-hint'), controls=host.element('div','puzzle-actions');
     host.stage.append(info,board,controls);
-    const reveal=host.button('Reveal',()=>{mode='reveal';refreshMode()},controls), flag=host.button('Mark flag',()=>{mode='flag';refreshMode()},controls);
+    const reveal=host.button('Reveal',()=>chooseMode('reveal'),controls), flag=host.button('Mark flag',()=>chooseMode('flag'),controls);
+    function chooseMode(value){if(done||host.paused())return;mode=value;refreshMode();draw()}
     function refreshMode(){reveal.setAttribute('aria-pressed',String(mode==='reveal'));flag.setAttribute('aria-pressed',String(mode==='flag'))}
     function neighbors(i){return adjacent(i,n)}
     function seed(i){mines=generateMineLayout(i,n,count)}
-    function open(i){if(flags.has(i)||shown.has(i)||done)return;if(!mines)seed(i);if(mines.has(i)){shown.add(i);done=true;host.finish(false,'A mine was hiding there. Try another board!');draw();return}let q=[i];while(q.length){let k=q.pop();if(shown.has(k)||flags.has(k)||mines.has(k))continue;shown.add(k);if(neighbors(k).every(j=>!mines.has(j)))q.push(...neighbors(k))}host.score(shown.size);if(shown.size===n*n-count){done=true;host.finish(true,'All safe squares found!')}else host.sound(420);draw()}
-    function tap(i){if(done||host.paused())return;if(mode==='flag'){if(!shown.has(i)){flags.has(i)?flags.delete(i):flags.size<count&&flags.add(i);draw()}}else open(i)}
-    function draw(){info.textContent='Find the safe squares · No guessing needed · '+(count-flags.size)+' flags left';cells.forEach((b,i)=>{let open=shown.has(i),mine=done&&mines?.has(i),v=open&&mines?neighbors(i).filter(j=>mines.has(j)).length:0;b.textContent=mine?'✹':flags.has(i)?'⚑':open?(v||''):'•';b.className='puzzle-cell'+(open?' open':'')+(mine?' mine':'');b.setAttribute('aria-label','Row '+(Math.floor(i/n)+1)+', column '+(i%n+1)+': '+(mine?'mine':flags.has(i)?'flagged':open?v+' nearby mines':'hidden'));b.disabled=done||open})}
-    function reset(){mines=null;flags=new Set();shown=new Set();done=false;mode='reveal';board.style.gridTemplateColumns='repeat('+n+',1fr)';board.replaceChildren();cells=Array.from({length:n*n},(_,i)=>{const b=host.button('',()=>tap(i),board);b.addEventListener('contextmenu',e=>{e.preventDefault();if(!done&&!host.paused()&&!shown.has(i)){flags.has(i)?flags.delete(i):flags.size<count&&flags.add(i);draw()}});return b});refreshMode();draw()}
+    function chord(i){if(!mines||!shown.has(i))return [];let around=neighbors(i),value=around.filter(j=>mines.has(j)).length,marked=around.filter(j=>flags.has(j)).length;return value>0&&value===marked?around.filter(j=>!shown.has(j)&&!flags.has(j)):[]}
+    function open(i){
+      if(flags.has(i)||done)return;
+      if(!mines)seed(i);
+      const start=shown.has(i)?chord(i):[i];
+      if(!start.length)return;
+      const q=start.slice();while(q.length){let k=q.pop();if(shown.has(k)||flags.has(k))continue;if(mines.has(k)){shown.add(k);done=true;host.finish(false,'A mine was hiding there. Try another board!');draw();return}shown.add(k);if(neighbors(k).every(j=>!mines.has(j)))q.push(...neighbors(k))}
+      host.score(shown.size);
+      if(shown.size===n*n-count){done=true;host.finish(true,'All safe squares found!')}else host.sound(420);draw()
+    }
+    function mark(i){if(!shown.has(i)){flags.has(i)?flags.delete(i):flags.size<count&&flags.add(i);draw()}}
+    function tap(i){if(done||host.paused())return;if(mode==='flag')mark(i);else open(i)}
+    function draw(){
+      info.textContent=done?'Round finished. Use Restart to play a new board.':!mines?(mode==='flag'?'Tap to place a flag, or choose Reveal to start safely.':'Tap any square to start — your first reveal is safe.'):mode==='flag'?'Tap covered squares to add or remove flags · '+(count-flags.size)+' flags left':'Find all '+(n*n-count-shown.size)+' remaining safe squares · '+(count-flags.size)+' flags left. Tap a number when all its neighbouring mines are marked.';
+      cells.forEach((b,i)=>{let open=shown.has(i),mine=done&&mines?.has(i),v=open&&mines?neighbors(i).filter(j=>mines.has(j)).length:0,canChord=mode==='reveal'&&chord(i).length>0;
+      b.textContent=mine?'✹':flags.has(i)?'⚑':open?(v||''):'•';b.className='puzzle-cell'+(open?' open':'')+(mine?' mine':'');b.setAttribute('aria-label','Row '+(Math.floor(i/n)+1)+', column '+(i%n+1)+': '+(mine?'mine':flags.has(i)?'flagged':open?v+' nearby mines'+(canChord?', reveal unflagged neighbors':''):'hidden'));b.disabled=done||(open&&!canChord)})
+    }
+    function reset(){mines=null;flags=new Set();shown=new Set();done=false;mode='reveal';board.style.gridTemplateColumns='repeat('+n+',1fr)';board.replaceChildren();cells=Array.from({length:n*n},(_,i)=>{const b=host.button('',()=>tap(i),board);b.addEventListener('contextmenu',e=>{e.preventDefault();if(!done&&!host.paused())mark(i)});return b});refreshMode();draw()}
     reset();return {reset};
   }
 };

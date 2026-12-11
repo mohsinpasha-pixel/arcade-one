@@ -18,14 +18,22 @@ class Element {
 const elements=new Map(),get=id=>{if(!elements.has(id))elements.set(id,new Element());return elements.get(id)};
 const document={querySelector:s=>get(s),getElementById:get,querySelectorAll:()=>[],createElement:()=>new Element(),addEventListener(){},hidden:false};
 elements.set('#c',get('c'));let frames=new Map(),seq=0;
-const storage={setItem(k,v){this[k]=v},getItem(k){return this[k]??null}};
+const storage={arcadeSpeed28:'55',setItem(k,v){this[k]=v},getItem(k){return this[k]??null}};
 const sandbox={Image:class{constructor(){this.complete=false;this.naturalWidth=0}},document,localStorage:storage,console,setTimeout(){},clearTimeout(){},setInterval(){},clearInterval(){},requestAnimationFrame:f=>{frames.set(++seq,f);return seq},cancelAnimationFrame:i=>frames.delete(i),addEventListener(){},performance:{now:()=>0}};sandbox.window=sandbox;
 const context=vm.createContext(sandbox);const run=s=>vm.runInContext(s,context,{timeout:5000});
 (async()=>{
 run(read('runtime/progression.js'));
 run(read('runtime/legacy-games.js'));
 run(read('runtime/audio.js'));
+// Load the actual production launcher wrapper, not merely the controller host.
+run(read('runtime/refinements.js'));
+check(run('speed27===55&&localStorage.nishomDedicatedSpeed28==="55"'),'existing speed migrated');run('setSpeed27(40)');check(run('localStorage.arcadeSpeed28==="55"&&localStorage.nishomDedicatedSpeed28==="40"'),'dedicated speed does not overwrite old edition');
 sandbox.specs=(await import('../games/legacy/index.js')).legacyGames;run('registerLegacyGames(specs)');check(run('registry.size===15'),'15 registered controllers');
+
+for(const tag of ['input','textarea','select','[contenteditable]:not([contenteditable=false])'])check(run(`gameKeyBlocked25({key:'ArrowDown',target:{matches:s=>s.split(',').includes('${tag}')}})`),'native keyboard control '+tag);
+check(run("gameKeyBlocked25({key:'Enter',target:{matches:s=>s.includes('summary')}})"),'native summary keyboard activation');
+check(!run("gameKeyBlocked25({key:'ArrowLeft',target:{matches:()=>false}})"),'game arrow still routed');
+
 const modelAPI=()=>({g:ctx2d,rect(){},rr(){},ellipse(){},label8(){},emoji(){},apple(){},fruit(){},points(){},end(){},sound(){},catSound(){},paused:()=>false,control(){},directions(){},segmentCircle:()=>false});
 for(const spec of sandbox.specs){const one=spec.create(modelAPI()),two=spec.create(modelAPI());check(one!==two,'fresh independent controller '+spec.id);const before=JSON.stringify(two.inspect());one.act('up');one.step();one.draw();check(JSON.stringify(two.inspect())===before,'no shared mutable state '+spec.id);}
 
@@ -50,7 +58,7 @@ const advance=n=>run(`for(let i=0;i<${n};i++){if(dead)break;timer?.update()}`);
 const key=k=>run(`act('${k}')`);
 function touch(type,x,y,id=1){run(`pointerEvent('${type}',{pointerId:${id},button:0,clientX:${x},clientY:${y},preventDefault(){}})`)}
 function tap(x,y){touch('down',x,y);touch('up',x,y)}
-run("start('blocks',3)");check(run('active.inspect().board.flat().filter(Boolean).length===16'),'legacy host applies selected level');run('back()');run("start('snake',1);points(80);draw()");check(run('dead'),'legacy goal clear stops round');check(run('legacyChallenge25.root.children[2].hidden===false'),'next level action exposed after win');run('back()');
+run("start('blocks',3)");check(run('legacyLevel25===3'),'production wrapper forwards requested level');check(run('active.inspect().board.flat().filter(Boolean).length===16'),'legacy host applies selected level');run('back()');run("start('snake',1);points(80);draw()");check(run('dead'),'legacy goal clear stops round');check(run('legacyChallenge25.root.children[2].hidden===false'),'next level action exposed after win');run("start('snake',2)");check(run('legacyLevel25===2'),'productive level selection applies starter to challenge');run('back()');
 startGame('snake');let a=snapshot();advance(5);check(snapshot().snake[0].x===a.snake[0].x,'snake ready gate');key('up');check(!get('status').textContent.startsWith('Ready'),'Snake status reflects active play');advance(1);check(snapshot().snake[0].y===a.snake[0].y-1,'snake directional move');run('togglePause()');a=snapshot();advance(5);check(snapshot().snake[0].y===a.snake[0].y,'snake paused');run('togglePause()');run('back()');
 startGame('blocks');a=snapshot();key('left');check(!get('status').textContent.startsWith('Ready'),'Block status reflects active play');check(snapshot().piece.x===a.piece.x-1,'block movement');key('down');check(snapshot().piece.y===1,'block drop');advance(20);check(snapshot().board.flat().some(Boolean),'block locks into grid');run('back()');
 startGame('wing');a=snapshot();tap(150,180);advance(4);check(snapshot().bird.y<a.bird.y,'flap rises');advance(400);check(run('dead'),'flippy collision/loss');run('back()');
@@ -99,8 +107,8 @@ check(!/getUserMedia|MediaRecorder|speechSynthesis|Poop Patrol|You little bastar
 check(crypto.createHash('sha256').update(fs.readFileSync(path.join(root,'assets/brand-lockup.webp'))).digest('hex')==='e7fbe821807c64828ccfda827e9bb488aa24e1565bda0ac7907e1c987727f05c','original artwork exact bytes');
  const events={},deleted=[],stores=new Map();const scope='https://example.test/arcade/';
  const self={registration:{scope},clients:{claim:async()=>{}},addEventListener:(name,fn)=>events[name]=fn};
- const caches={keys:async()=>['other-cache','nishom-dedicated-v004',...stores.keys()],delete:async k=>(deleted.push(k),true),open:async k=>{if(!stores.has(k)){const cache=new Map();stores.set(k,{addAll:async files=>{for(const f of files){const actual=f==='./'?'index.html':f.slice(2);check(fs.existsSync(path.join(root,actual)),actual+' exists');cache.set(new URL(f,scope).href,actual)}},match:async r=>cache.get(new URL(typeof r==='string'?r:r.url,scope).href)})}return stores.get(k)}};
- vm.runInNewContext(read('sw.js'),{self,caches,URL,Response,fetch:async()=>{throw Error('offline')}});
+ const caches={keys:async()=>['other-cache','nishom-dedicated-v004',...stores.keys()],delete:async k=>(deleted.push(k),true),open:async k=>{if(!stores.has(k)){const cache=new Map();stores.set(k,{addAll:async files=>{for(const f of files){check(f.cache==='reload','fresh precache fetch bypasses stale HTTP cache');const rel=new URL(f.url).pathname.slice(new URL(scope).pathname.length);const actual=rel||'index.html';check(fs.existsSync(path.join(root,actual)),actual+' exists');cache.set(f.url,actual)}},match:async r=>cache.get(new URL(typeof r==='string'?r:r.url,scope).href)})}return stores.get(k)}};
+ vm.runInNewContext(read('sw.js'),{self,caches,URL,Request,Response,fetch:async()=>{throw Error('offline')}});
  let awaited;events.install({waitUntil:p=>awaited=p});await awaited;
  events.activate({waitUntil:p=>awaited=p});await awaited;
  check(deleted.includes('nishom-dedicated-v004')&&!deleted.includes('other-cache'),'cache isolation');

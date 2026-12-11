@@ -34,3 +34,11 @@ function makeChallengePanel25(onChoose){
  let id='',n=1;select.addEventListener('change',()=>onChoose(Number(select.value)));next.addEventListener('click',()=>onChoose(n+1));
  return {root,show(game,level){id=game;n=level25(id,level);select.replaceChildren();const options=challengeTable25[id]||[['Free play']];for(let i=0;i<options.length;i++){const o=document.createElement('option');o.value=String(i+1);o.textContent=(i+1)+' · '+['Starter','Challenge','Expert'][i];select.append(o)}select.value=String(n);label.hidden=options.length===1;description.textContent=options[n-1][0];next.hidden=true},finish(win){next.hidden=!win||n>=challengeTable25[id].length;if(win)description.textContent=(n===challengeTable25[id].length?'Challenge complete!':'Level '+n+' complete!')+' '+challenge25(id,n)[0]}};
 }
+
+/* Form widgets retain their native keyboard behavior; never steer a game from a level or volume control. */
+function gameKeyBlocked25(event){
+ const t=event.target, key=event.key;
+ return !!(event.defaultPrevented || t?.isContentEditable ||
+   t?.matches?.('input,textarea,select,[contenteditable]:not([contenteditable=false])') ||
+   ([' ','Enter'].includes(key) && t?.matches?.('button,summary,a[href]')));
+}
