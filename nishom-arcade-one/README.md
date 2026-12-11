@@ -1,0 +1,25 @@
+# NISHOM ARCADE ONE v1.0
+
+Dedicated final product workspace. Target handover: 14 December 2026. Preserve existing root beta and stable release while developing here. Migrate reusable source into this directory, with independent game modules, assets, tests and release documentation. Follow ../LAUNCH_PLAN.md and child-first acceptance criteria. Release only after verified quality gates; report any unverified or failing requirements honestly.
+
+## Development status — 10 December 2026
+25/25 catalogue source implementations, with a separate game controller or module for every title. All 15 inherited controllers migrated into isolated session state and use a shared lifecycle host; 10 games use the newer modular screen. See PROGRESS.md. This is not a release certification.
+
+
+
+## Source layout
+- `index.html`: app shell with the exact approved brand asset.
+- `runtime/`: shared legacy controller lifecycle, audio, visual styles, library and local preferences.
+- `games/`: 25 game modules: ten direct modules plus 15 isolated legacy controllers in `games/legacy/`.
+- `assets/`: original supplied Option B artwork (unchanged WebP), derived 192×192 and 512×512 installation icons.
+- `tests/`: deterministic game tests, legacy JS lifecycle/cache simulation and browser smoke tests.
+
+Run from this directory: `node tests/game-logic.mjs`, `node tests/new-games.mjs`, `node tests/legacy-cache.cjs`. For browser verification, serve this directory on localhost with `python -m http.server 8765` and run `node tests/browser-smoke.cjs` with Playwright and a working Chromium executable. Real browser/device verification is a release gate; simulated cache and DOM tests are not substitutes.
+
+Gameplay changes and verification matrix: [GAMEPLAY-QA.md](GAMEPLAY-QA.md). The 10 December source refinement pass covers all 25 games; browser/device playthrough and final acceptance are pending.
+
+Artwork: 25 original offline SVG illustrations in `assets/game-art/`, shared scene renderer in `games/scene-art.js`. Run `node tests/artwork.cjs` alongside every gameplay regression. See [ARTWORK-QA.md](ARTWORK-QA.md) for the source pass and remaining visual acceptance gates.
+
+Audio: original 26-track procedural score and 25 effect profiles in `runtime/audio.js`. Run `node tests/audio.cjs` alongside all regressions; [AUDIO-QA.md](AUDIO-QA.md) records what is tested and the remaining real-device listening gate.
+
+Progression: 24 games have three immediately selectable levels with different objectives and game rules; Milo remains free play. See [PROGRESSION-QA.md](PROGRESSION-QA.md) and run `node tests/progression.mjs` with all regressions.
