@@ -6,8 +6,9 @@ let checks=0;function check(v,m){assert.ok(v,m);checks++}
 const events={},windowEvents={};let timers=[],contexts=[],oscillators=[],gains=[];
 class Param{constructor(v=0){this.value=v;this.events=[]}setValueAtTime(v,t){assert.ok(Number.isFinite(v)&&Number.isFinite(t));this.value=v;this.events.push(['set',v,t])}setTargetAtTime(v,t,d){assert.ok(d>0);this.value=v;this.events.push(['target',v,t,d])}linearRampToValueAtTime(v,t){assert.ok(v>=0);this.events.push(['linear',v,t])}exponentialRampToValueAtTime(v,t){assert.ok(v>0);this.events.push(['exp',v,t])}cancelScheduledValues(t){this.events.push(['cancel',t])}}
 class Gain{constructor(){this.gain=new Param();gains.push(this)}connect(next){this.next=next}disconnect(){this.disconnected=true}}
+class Compressor{constructor(){for(const k of ['threshold','knee','ratio','attack','release'])this[k]=new Param()}connect(next){this.next=next}}
 class Osc{constructor(){this.frequency=new Param(440);oscillators.push(this)}connect(next){this.next=next}disconnect(){this.disconnected=true}start(t){this.started=t}stop(t){this.stopped=t}}
-class AC{constructor(){this.state='suspended';this.currentTime=0;this.destination={};contexts.push(this)}createGain(){return new Gain()}createOscillator(){return new Osc()}async resume(){this.state='running'}}
+class AC{constructor(){this.state='suspended';this.currentTime=0;this.destination={};contexts.push(this)}createGain(){return new Gain()}createOscillator(){return new Osc()}createDynamicsCompressor(){return new Compressor()}async resume(){this.state='running'}}
 const slides=['master','music','fx'].flatMap(k=>[0,1,2].map(()=>({dataset:{audio25:k},value:'',nextElementSibling:{textContent:''}})));
 const document={hidden:false,getElementById:()=>({hidden:false}),querySelectorAll:s=>s==='[data-audio25]'?slides:[],addEventListener:(e,f)=>events[e]=f};
 const localStorage={arcadeAudio25:'{"master":75,"music":65,"fx":75}'};
@@ -23,7 +24,12 @@ check(run('new Set(Object.values(fxProfiles25).map(x=>JSON.stringify(x))).size')
 check(slides.every(x=>x.value===String(JSON.parse(localStorage.arcadeAudio25)[x.dataset.audio25])),'all nine sliders restored');
 await run('unlock9()');check(contexts.length===1&&timers.length===1,'one context and scheduler');
 await run('unlock9()');check(contexts.length===1&&timers.length===1,'repeat gesture idempotent');
-check(run('musicBus9.next===masterBus9&&fxBus9.next===masterBus9&&masterBus9.next===ac.destination'),'separate output buses into master');
+check(run('musicBus9.next===masterBus9&&fxBus9.next===masterBus9&&masterBus9.next===limiter9&&limiter9.next===ac.destination'),'separate output buses into master');
+check(run('musicBus9.gain.value===.65*1.65&&fxBus9.gain.value===.75*2'),'existing preferences receive louder calibrated mix');
+check(run('limiter9.threshold.value===-9&&limiter9.ratio.value===20&&limiter9.attack.value===.003'),'shared compression limits concurrent peaks');
+run("setAudioVolume25('master',100);setAudioVolume25('music',100);setAudioVolume25('fx',100)");
+check(run('masterBus9.gain.value===1&&musicBus9.gain.value===1.65&&fxBus9.gain.value===2'),'max levels use calibrated buses');
+run("setAudioVolume25('master',75);setAudioVolume25('music',65);setAudioVolume25('fx',75)");
 for(const id of ids){
  run('audioScene25('+JSON.stringify(id)+')');check(run('key9')===id,id+' scene');check(run('voices9.music.size')>0,id+' schedules score');const before=oscillators.length;
  run('tone(650)');check(oscillators.length>before,id+' effect emitted');

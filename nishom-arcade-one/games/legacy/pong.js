@@ -6,8 +6,8 @@ const challenge=api.challenge||1,winAt=challenge===3?9:7,aiStep=[.55,.73,.86][ch
 function draw(){const paused=api.paused();paintScene(g,300,420,'pong','#242921');let p=P26;for(let i=0;i<300;i+=20)rect(i,209,10,2,'#827b68');rr(p.ai-35,35,70,10,4,'#b82e39');rr(p.p-35,375,70,10,4,'#87ad78');ellipse(p.x,p.y,6,6,'#ede5d5');label8(p.cpu+'  •  '+p.you,150,195,24)
 api.metrics=['You '+P26.you,'Opponent '+P26.cpu];}
 function step(){if(dead||!ready)return;pong26();}
-function act(k){if(dead)return;ready=true;api.status='First to seven';P26.p=Math.max(35,Math.min(265,P26.p+(k==='left'?-24:k==='right'?24:0)));}
-function pointer(type,p,a){if(type==='down'||type==='move'){ready=true;api.status='First to seven';P26.p=Math.max(35,Math.min(265,p.x))}}
+function act(k){if(dead)return;ready=true;api.status='First to '+winAt+' points';P26.p=Math.max(35,Math.min(265,P26.p+(k==='left'?-24:k==='right'?24:0)));}
+function pointer(type,p,a){if(type==='down'||type==='move'){ready=true;api.status='First to '+winAt+' points';P26.p=Math.max(35,Math.min(265,p.x))}}
 api.status='Ready — drag your paddle or use an arrow';
 api.control('←','left');api.control('→','right');
 return {draw,step,act,pointer,inspect:()=>({...P26})};

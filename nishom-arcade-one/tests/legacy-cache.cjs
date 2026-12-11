@@ -51,12 +51,29 @@ const key=k=>run(`act('${k}')`);
 function touch(type,x,y,id=1){run(`pointerEvent('${type}',{pointerId:${id},button:0,clientX:${x},clientY:${y},preventDefault(){}})`)}
 function tap(x,y){touch('down',x,y);touch('up',x,y)}
 run("start('blocks',3)");check(run('active.inspect().board.flat().filter(Boolean).length===16'),'legacy host applies selected level');run('back()');run("start('snake',1);points(80);draw()");check(run('dead'),'legacy goal clear stops round');check(run('legacyChallenge25.root.children[2].hidden===false'),'next level action exposed after win');run('back()');
-startGame('snake');let a=snapshot();advance(5);check(snapshot().snake[0].x===a.snake[0].x,'snake ready gate');key('up');advance(1);check(snapshot().snake[0].y===a.snake[0].y-1,'snake directional move');run('togglePause()');a=snapshot();advance(5);check(snapshot().snake[0].y===a.snake[0].y,'snake paused');run('togglePause()');run('back()');
-startGame('blocks');a=snapshot();key('left');check(snapshot().piece.x===a.piece.x-1,'block movement');key('down');check(snapshot().piece.y===1,'block drop');advance(20);check(snapshot().board.flat().some(Boolean),'block locks into grid');run('back()');
+startGame('snake');let a=snapshot();advance(5);check(snapshot().snake[0].x===a.snake[0].x,'snake ready gate');key('up');check(!get('status').textContent.startsWith('Ready'),'Snake status reflects active play');advance(1);check(snapshot().snake[0].y===a.snake[0].y-1,'snake directional move');run('togglePause()');a=snapshot();advance(5);check(snapshot().snake[0].y===a.snake[0].y,'snake paused');run('togglePause()');run('back()');
+startGame('blocks');a=snapshot();key('left');check(!get('status').textContent.startsWith('Ready'),'Block status reflects active play');check(snapshot().piece.x===a.piece.x-1,'block movement');key('down');check(snapshot().piece.y===1,'block drop');advance(20);check(snapshot().board.flat().some(Boolean),'block locks into grid');run('back()');
 startGame('wing');a=snapshot();tap(150,180);advance(4);check(snapshot().bird.y<a.bird.y,'flap rises');advance(400);check(run('dead'),'flippy collision/loss');run('back()');
-startGame('maze');a=snapshot();key('left');advance(1);check(snapshot().hero.x===a.hero.x-1,'maze moves');check(run('score')>=10,'maze collects pellet');run('back()');
+// Genuine model-driven Flippy playthrough with bounded deterministic gates.
+try{Math.random=()=>.5;for(const level of [1,2,3]){
+ let awarded=0,ended=false;
+ const spec=sandbox.specs.find(x=>x.id==='wing');
+ const model=spec.create({...modelAPI(),challenge:level,points:n=>awarded+=n,end:()=>ended=true});
+ model.act('left');check(!model.inspect().ready,'Flippy ignores unrelated key');
+ model.act('up');
+ for(let i=0;i<1800&&!ended&&awarded<[5,8,12][level-1];i++){
+  const before=model.inspect(),gate=before.pipes.find(p=>!p.passed)||before.pipes.at(-1);
+  if(before.bird.y>gate.y+14&&before.bird.v>=0)model.act('up');
+  model.step();
+  const after=model.inspect();
+  if(after.score>before.score)check(after.pipes.filter(p=>p.passed).every(p=>p.x+50<=62),'Flippy scores only fully cleared gates');
+ }
+ check(awarded===[5,8,12][level-1]&&!ended,'Flippy reaches objective at level '+level);
+}}finally{Math.random=origRandom}
+startGame('maze');a=snapshot();key('left');check(!get('status').textContent.startsWith('Ready'),'Maze status reflects active play');advance(1);check(snapshot().hero.x===a.hero.x-1,'maze moves');check(run('score')>=10,'maze collects pellet');run('back()');
 startGame('dino');key('up');advance(3);check(snapshot().dy>0,'dino jump');key('down');advance(4);check(snapshot().duck>0,'dino duck');run('back()');
 startGame('brick');touch('down',219,350);touch('up',219,350);check(snapshot().p===219,'brick direct paddle');key('up');advance(150);check(run('score')>=10||snapshot().bricks.some(b=>!b.alive),'brick hit');run('back()');
+run("start('pong',3)");key('left');check(get('status').textContent==='First to 9 points','Pong expert displays actual match goal');run('back()');
 startGame('pong');touch('down',242,370);touch('move',190,370);touch('up',190,370);check(snapshot().p===190,'pong direct paddle');advance(150);check(Number.isFinite(snapshot().x),'pong simulation');run('back()');
 startGame('merge');a=snapshot();check(a.filter(Boolean).length===2,'merge starts two tiles');for(const k of ['left','up','right','down'])key(k);check(snapshot().filter(Boolean).length>=2,'merge valid swipes');run('back()');
 startGame('fruit');tap(150,200);advance(16);a=snapshot();let f=a.objects[0];check(f&&f.y<420,'fruit launched into board');touch('down',f.x-35,f.y);touch('move',f.x+35,f.y);touch('up',f.x+35,f.y);check(f.bomb?run('dead'):run('score')===10,'fruit swept hit');run('back()');

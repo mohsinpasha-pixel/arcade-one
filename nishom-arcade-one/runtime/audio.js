@@ -40,16 +40,18 @@ const fxProfiles25={
  road:['triangle',.13,.47,.10],sky:['sine',.19,1.63,.11],area:['triangle',.10,1.12,.12],
  solitaire:['triangle',.11,.88,.08]
 };
-let soundOn=true,ac=null,masterBus9=null,musicBus9=null,fxBus9=null,musicTimer9=null,unlockPromise9=null;
+let soundOn=true,ac=null,masterBus9=null,musicBus9=null,fxBus9=null,limiter9=null,musicTimer9=null,unlockPromise9=null;
 let key9='home',next9=0,step9=0,audioPaused9=false,audioEnded9=false,lastFx9=-Infinity,voiceDuck9=0;
 const voices9={music:new Set(),fx:new Set()},voiceGains9=new WeakMap();
-const audioPrefs25={master:75,music:65,fx:75};
+const audioPrefs25={master:85,music:75,fx:80};
+// Calibrate the quiet synth mix while retaining independent user preferences.
+const MIX25={music:1.65,fx:2};
 const clampAudio25=v=>Number.isFinite(Number(v))?Math.max(0,Math.min(100,Number(v))):0;
 try{const saved=JSON.parse(localStorage.arcadeAudio25||'{}');for(const k of Object.keys(audioPrefs25))if(Number.isFinite(saved[k]))audioPrefs25[k]=clampAudio25(saved[k])}catch{}
 function saveAudio25(){try{localStorage.arcadeAudio25=JSON.stringify(audioPrefs25)}catch{}}
 function audio9(){
  if(ac)return ac;
- try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;ac=new C();masterBus9=ac.createGain();musicBus9=ac.createGain();fxBus9=ac.createGain();masterBus9.gain.value=0;musicBus9.gain.value=0;fxBus9.gain.value=0;musicBus9.connect(masterBus9);fxBus9.connect(masterBus9);masterBus9.connect(ac.destination);applyAudio25();return ac}catch{ac=null;return null}
+ try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;ac=new C();masterBus9=ac.createGain();musicBus9=ac.createGain();fxBus9=ac.createGain();masterBus9.gain.value=0;musicBus9.gain.value=0;fxBus9.gain.value=0;musicBus9.connect(masterBus9);fxBus9.connect(masterBus9);limiter9=ac.createDynamicsCompressor();limiter9.threshold.value=-9;limiter9.knee.value=6;limiter9.ratio.value=20;limiter9.attack.value=.003;limiter9.release.value=.15;masterBus9.connect(limiter9);limiter9.connect(ac.destination);applyAudio25();return ac}catch{ac=null;return null}
 }
 // Stop queued notes when a scene changes or the user mutes/backgrounds the app.
 function stopVoices9(kind){for(const o of voices9[kind]){try{const t=ac.currentTime,gain=voiceGains9.get(o);if(gain){gain.cancelScheduledValues(t);gain.setTargetAtTime(.0001,t,.004)}o.stop(t+.025)}catch{}}voices9[kind].clear()}
@@ -58,8 +60,8 @@ function applyAudio25(){
  for(const e of document.querySelectorAll('[data-audio25]')){const k=e.dataset.audio25;if(!(k in audioPrefs25))continue;e.value=String(audioPrefs25[k]);if(e.nextElementSibling)e.nextElementSibling.textContent=Number(e.value)===0?'Muted':e.value+'%'}
  if(!ac)return;const off=document.hidden||audioPaused9||audioPrefs25.master===0;
  setBus9(masterBus9,off?0:audioPrefs25.master/100);
- setBus9(musicBus9,off||audioEnded9?0:audioPrefs25.music/100*.55);
- setBus9(fxBus9,off||!soundOn?0:audioPrefs25.fx/100);
+ setBus9(musicBus9,off||audioEnded9?0:audioPrefs25.music/100*MIX25.music);
+ setBus9(fxBus9,off||!soundOn?0:audioPrefs25.fx/100*MIX25.fx);
  if(off||audioPrefs25.music===0||audioEnded9){stopVoices9('music');next9=0}
  if(off||audioPrefs25.fx===0||!soundOn)stopVoices9('fx');
 }
