@@ -11,3 +11,7 @@ Apply this workflow inside this dedicated product directory, in addition to the 
 7. Save only authorized scoped changes. Update PROGRESS and QA documentation with exact checks/results, commit references, unresolved risks and next steps. Do not promote, merge or deploy without existing authorization and satisfied gates.
 
 The MPStack personal skill adds detailed playbooks when available. This portable policy remains usable without that skill or any external runtime. Inspired by GStack (https://github.com/garrytan/gstack), PStack (https://github.com/cursor/plugins/tree/main/pstack), Matt Pocock (https://github.com/mattpocock/skills) and Karpathy AutoResearch (https://github.com/karpathy/autoresearch).
+
+## MPStack 2.0 specialists
+
+Use @mp-design for child-first interface, artwork presentation and accessibility; @mp-qa for gameplay, audio, browser, mobile, cache and regression evidence; @mp-security for child privacy, permissions and dependency checks; @mp-memory for authoritative baseline and progress/QA continuity; and @mp-orchestrator for bounded sequential or explicitly authorized coordinated work. Use only relevant modules. If unavailable, apply the equivalent core workflow above. No new runtime, agent delegation, scope, permissions, schedule or deployment authority is implied.
