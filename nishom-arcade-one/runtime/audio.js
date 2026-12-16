@@ -2,7 +2,7 @@
 const tracks9={
  // bpm, root, lead voice, eight-note motif (semitones), chord family
  home:[96,60,'triangle',[0,4,7,9,7,4,2,0],0],
- snake:[112,55,'square',[0,3,7,10,7,5,3,2],1],
+ snake:[104,60,'square',[0,4,7,4,9,7,2,4],0],
  blocks:[120,57,'triangle',[0,2,3,7,5,3,10,7],1],
  wing:[108,65,'sine',[0,4,7,9,12,9,7,4],0],
  candy:[100,65,'sine',[0,7,4,9,7,12,14,9],0],
@@ -30,7 +30,7 @@ const tracks9={
 };
 // waveform, seconds, frequency sweep ratio, peak amplitude; each has a distinct signature.
 const fxProfiles25={
- snake:['square',.075,1,.065],blocks:['triangle',.105,.78,.11],wing:['triangle',.10,1.65,.10],
+ snake:['square',.085,1.14,.078],blocks:['triangle',.105,.78,.11],wing:['triangle',.10,1.65,.10],
  candy:['sine',.22,1.5,.12],dino:['square',.09,1.22,.055],maze:['square',.07,.64,.055],
  balloon:['triangle',.14,.30,.12],billu:['sine',.28,1.32,.09],fruit:['triangle',.09,.21,.11],
  bubble:['sine',.14,.32,.14],mole:['triangle',.12,.55,.13],rescue:['sine',.18,1.9,.10],

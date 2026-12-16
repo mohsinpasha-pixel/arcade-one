@@ -30,3 +30,6 @@ Run the original Node suites and these five focused suites on **every** affected
 
 ## 16 December quality remediation (v013a)
 Opening How to play panels are explicit for every game. Local level preference and cleared markers persist for the 24 levelled games, with all levels available immediately; Milo remains free play. New Road Rush and Space Defender art and compact/consistent interface are part of this tested development candidate. Run `node tests/progression-persistence.cjs` and `node --test tests/runtime.test.mjs` as well as the existing suites. See the 16 December notes in PROGRESS and GAMEPLAY-QA for verified results and remaining release gates. Final release remains on hold until those gates are met.
+
+## Premium game-by-game sprint (16 December)
+See [PREMIUM-PASS.md](PREMIUM-PASS.md) for the one-title-per-hour ledger and evidence standard. Snake X full focused pass is v014-snake; its dedicated regression is `node tests/snake-premium.mjs`. This milestone is not final release.
