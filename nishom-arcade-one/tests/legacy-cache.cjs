@@ -53,12 +53,12 @@ for(const mode of modes){
 }
 // Actual model interactions routed by the shared host.
 const snapshot=()=>JSON.parse(run('JSON.stringify(active.inspect())'));
-const startGame=id=>run(`start('${id}')`);
+const startGame=id=>run(`start('${id}',1)`);
 const advance=n=>run(`for(let i=0;i<${n};i++){if(dead)break;timer?.update()}`);
 const key=k=>run(`act('${k}')`);
 function touch(type,x,y,id=1){run(`pointerEvent('${type}',{pointerId:${id},button:0,clientX:${x},clientY:${y},preventDefault(){}})`)}
 function tap(x,y){touch('down',x,y);touch('up',x,y)}
-run("start('blocks',3)");check(run('legacyLevel25===3'),'production wrapper forwards requested level');check(run('active.inspect().board.flat().filter(Boolean).length===16'),'legacy host applies selected level');run('back()');run("start('snake',1);points(80);draw()");check(run('dead'),'legacy goal clear stops round');check(run('legacyChallenge25.root.children[2].hidden===false'),'next level action exposed after win');run("start('snake',2)");check(run('legacyLevel25===2'),'productive level selection applies starter to challenge');run('back()');
+run("start('blocks',3)");check(run('legacyLevel25===3'),'production wrapper forwards requested level');check(run('active.inspect().board.flat().filter(Boolean).length===16'),'legacy host applies selected level');run('back()');run("start('blocks')");check(run('legacyLevel25===3'),'legacy remembered selection on reopening');run('back()');run("start('snake',1);points(80);draw()");check(run('dead'),'legacy goal clear stops round');check(run('legacyChallenge25.root.children[2].hidden===false'),'next level action exposed after win');run("start('snake',2)");check(run('legacyLevel25===2'),'productive level selection applies starter to challenge');run('back()');
 startGame('snake');let a=snapshot();advance(5);check(snapshot().snake[0].x===a.snake[0].x,'snake ready gate');key('up');check(!get('status').textContent.startsWith('Ready'),'Snake status reflects active play');advance(1);check(snapshot().snake[0].y===a.snake[0].y-1,'snake directional move');run('togglePause()');a=snapshot();advance(5);check(snapshot().snake[0].y===a.snake[0].y,'snake paused');run('togglePause()');run('back()');
 startGame('blocks');a=snapshot();key('left');check(!get('status').textContent.startsWith('Ready'),'Block status reflects active play');check(snapshot().piece.x===a.piece.x-1,'block movement');key('down');check(snapshot().piece.y===1,'block drop');advance(20);check(snapshot().board.flat().some(Boolean),'block locks into grid');run('back()');
 startGame('wing');a=snapshot();tap(150,180);advance(4);check(snapshot().bird.y<a.bird.y,'flap rises');advance(400);check(run('dead'),'flippy collision/loss');run('back()');

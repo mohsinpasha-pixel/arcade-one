@@ -46,3 +46,70 @@ export function paintMilo(g,tick,sleep,talk){
  else{g.beginPath();g.moveTo(150,192);g.lineTo(150,200);g.quadraticCurveTo(141,211,134,202);g.moveTo(150,200);g.quadraticCurveTo(159,211,166,202);g.stroke()}
  g.restore();
 }
+
+// Original canvas sprites and stage art for the action games. The artwork is
+// bounded by the existing model hit areas; decorative effects never score hits.
+const roadThemes25=[
+ {verge:'#93ad83',road:'#505b55',edge:'#e1d3a6',line:'#e8dfc4',tree:'#53795c',shadow:'#6f8d6d',car:'#d9ac69'},
+ {verge:'#d2b78d',road:'#655e54',edge:'#a78e68',line:'#f0dfb9',tree:'#9b8b59',shadow:'#b6a17b',car:'#8ba7a4'},
+ {verge:'#758b7d',road:'#414e50',edge:'#bba77c',line:'#e4dcc6',tree:'#506f69',shadow:'#627b70',car:'#c9aa77'}
+];
+export function roadScene25(g,w,h,elapsed,challenge){
+ const p=roadThemes25[(challenge||1)-1]||roadThemes25[0],shift=(elapsed*100)%64;
+ g.fillStyle=p.verge;g.fillRect(0,0,w,h);
+ g.fillStyle=p.shadow;g.fillRect(15,0,12,h);g.fillRect(w-27,0,12,h);
+ g.fillStyle=p.road;g.fillRect(25,0,w-50,h);
+ g.fillStyle=p.edge;g.fillRect(29,0,3,h);g.fillRect(w-32,0,3,h);
+ g.fillStyle=p.line;for(const x of [115,205])for(let i=-1;i<8;i++)g.fillRect(x-1.5,i*64+shift,3,27);
+ for(let i=-1;i<8;i++){
+  const y=i*64+shift,side=i%2===0?8:w-8;
+  oval(g,side+2,y+4,9,5,p.shadow);
+  oval(g,side,y-2,9,9,p.tree);
+  oval(g,side-2,y-5,5,5,p.verge);
+ }
+ return p;
+}
+export function roadCar25(g,x,y,body,player=false){
+ g.save();g.translate(x,y);
+ oval(g,1,4,25,31,'#29363366');
+ g.fillStyle='#263230';for(const xx of [-22,16])for(const yy of [-24,15])g.fillRect(xx,yy,6,12);
+ g.fillStyle=body;g.beginPath();g.roundRect(-22,-30,44,60,9);g.fill();
+ g.fillStyle='#f2e7c633';g.beginPath();g.roundRect(-19,-27,38,14,6);g.fill();
+ g.fillStyle='#253b40';g.beginPath();g.roundRect(-15,-15,30,18,4);g.fill();
+ g.fillStyle='#afd0cd';g.beginPath();g.roundRect(-12,-13,24,12,2);g.fill();
+ g.fillStyle='#ffffff40';g.fillRect(-10,-12,3,10);
+ g.fillStyle='#263a3d';g.beginPath();g.roundRect(-15,13,30,8,3);g.fill();
+ g.fillStyle=player?'#f1db9d':'#e8dfc2';g.fillRect(-15,-25,8,4);g.fillRect(7,-25,8,4);
+ g.fillStyle='#9e4949';g.fillRect(-15,25,7,3);g.fillRect(8,25,7,3);
+ g.restore();
+}
+const spaceThemes25=[
+ ['#202e3b','#3e5360','#bdc6b2','#dbc8a0'],
+ ['#313545','#525064','#d6c9bb','#c5a4a7'],
+ ['#233b3c','#365b54','#c3d2b3','#d6bc84']
+];
+export function spaceScene25(g,w,h,t,challenge){
+ const p=spaceThemes25[(challenge||1)-1]||spaceThemes25[0];
+ g.fillStyle=p[0];g.fillRect(0,0,w,h);
+ // Static planetary silhouettes and gently moving stars are subordinate to targets.
+ g.save();g.globalAlpha=.26;oval(g,260,93,68,68,p[1]);oval(g,248,81,49,49,p[0]);
+ g.lineWidth=2;g.strokeStyle=p[2];g.beginPath();g.ellipse(258,95,84,19,-.35,0,Math.PI*2);g.stroke();g.restore();
+ for(let i=0;i<44;i++){const x=(i*97+24)%w,y=(i*59+t*(i%3+1)*3)%h;oval(g,x,y,i%9===0?1.8:.75,i%9===0?1.8:.75,p[2]);}
+ return p;
+}
+export function spaceTarget25(g,x,y,t,kind=0){
+ g.save();g.translate(x,y);g.rotate(Math.sin(t*1.6+x*.04)*.13);
+ oval(g,0,2,17,15,'#86765a');oval(g,0,-1,16,13,kind?'#a8bea0':'#d7b58b');
+ oval(g,0,0,10,8,'#536b64');oval(g,0,-2,8,6,'#d8e2c9');
+ oval(g,-11,4,3,3,'#f1dfae');oval(g,11,4,3,3,'#f1dfae');
+ g.fillStyle='#7d806c';g.fillRect(-3,10,6,4);g.restore();
+}
+export function spaceShip25(g,x,t){
+ g.save();g.translate(x,350);
+ // Small exhaust and cockpit detail; ship hull retains original 36px span.
+ oval(g,-8,16,3,4+Math.sin(t*20)*2,'#e4ba76');oval(g,8,16,3,4+Math.cos(t*21)*2,'#e4ba76');
+ g.fillStyle='#6e9b8d';g.beginPath();g.moveTo(0,-18);g.lineTo(18,18);g.lineTo(0,10);g.lineTo(-18,18);g.closePath();g.fill();
+ g.fillStyle='#d4dfba';g.beginPath();g.moveTo(0,-15);g.lineTo(8,9);g.lineTo(0,5);g.lineTo(-8,9);g.closePath();g.fill();
+ oval(g,0,-2,4,7,'#38545f');oval(g,-1,-4,1.4,2.5,'#bed6c9');
+ g.fillStyle='#d6b577';g.fillRect(-16,11,4,4);g.fillRect(12,11,4,4);g.restore();
+}
