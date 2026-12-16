@@ -61,7 +61,7 @@ try{
  for(let level=1;level<=3;level++){
   const {model:m,state:s}=session(snake,level);const goal=[80,120,160][level-1];
   for(let tick=0;tick<2000&&!s.end.length&&s.score<goal;tick++){
-   const {snake:body,direction:d,food}=m.inspect(),todo=[{...body[0],key:null,d}],seen=new Set(),blocked=new Set(body.slice(0,-1).map(a=>a.y*15+a.x));let chosen;
+   const {snake:body,direction:d,food,obstacles}=m.inspect(),todo=[{...body[0],key:null,d}],seen=new Set(),blocked=new Set([...body.slice(0,-1),...obstacles].map(a=>a.y*15+a.x));let chosen;
    while(todo.length){const a=todo.shift(),id=(a.y*15+a.x)+'/'+a.d.x+','+a.d.y;if(seen.has(id))continue;seen.add(id);
     if(a.x===food.x&&a.y===food.y){chosen=a.key;break}
     for(const [key,[dx,dy]] of Object.entries(dirs)){if(a.d.x*dx+a.d.y*dy<0)continue;let x=a.x+dx,y=a.y+dy;if(level===3&&(x<0||x>=15||y<0||y>=24))continue;x=(x+15)%15;y=(y+24)%24;if(!blocked.has(y*15+x))todo.push({x,y,key:a.key||key,d:{x:dx,y:dy}})}

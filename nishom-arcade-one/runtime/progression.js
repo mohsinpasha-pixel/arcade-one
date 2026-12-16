@@ -1,6 +1,6 @@
 /* Independent short challenges. All levels are available immediately; no locks, streaks or saved campaigns. Only local level preference and clear markers are retained. */
 const challengeTable25={
- snake:[['Eat 8 apples (wraparound)',80],['Eat 12 apples (wraparound)',120],['Eat 16 apples (solid edges)',160]],
+ snake:[['Apple Meadow · 8 apples · wrap edges',80],['Olive Terrace · 12 apples · wrap edges and stone rows',120],['Moonlit Grove · 16 apples · solid edges and stone lanes',160]],
  blocks:[['Clear 3 rows',300],['Clear 5 rows with starter blocks',500],['Clear 7 rows with more starter blocks',700]],
  wing:[['Pass 5 gates, wide openings',5],['Pass 8 gates, narrower openings',8],['Pass 12 gates, tight openings',12]],
  dino:[['Run to 40 points',40],['Run to 65 points; flying obstacles',65],['Run to 90 points; varied obstacles',90]],
@@ -29,7 +29,7 @@ const challengeTable25={
 // Short, game-specific instructions shown before the first input. The changing
 // challenge goal remains separate; this is the player's rulebook, not a gate.
 const howToRules25={
- snake:'Swipe or tap an arrow to steer. Eat apples to grow; do not run into your own tail. Only Starter and Challenge wrap at the edges.',
+ snake:'Swipe or tap an arrow to start and steer. Collect the apples; avoid your tail and stone obstacles. Meadow and Terrace wrap at the edges; Grove has solid edges.',
  blocks:'Move falling blocks left or right, rotate to fit, then tap Drop. Complete horizontal rows before blocks reach the top.',
  wing:'Tap the sky or FLAP to rise. Let the bird glide down through each gap; avoid the ground, sky edge and gate edges.',
  candy:'Tap or swipe two neighbouring candies to swap them. Match at least three identical shapes; use Show hint if stuck. Reach the goal before moves run out.',

@@ -72,3 +72,17 @@
 .how-to25 p,.how-to25 #guide{font-size:13px;line-height:1.4;color:#eee5d3;margin:4px 0 2px}
 .how-to25 summary:focus-visible{outline:2px solid #e1b15e;outline-offset:2px}
 @media(max-width:600px){.how-to25{padding:6px 9px;margin:4px 0}.how-to25 summary{min-height:44px}.how-to25 p,.how-to25 #guide{font-size:12px}}
+
+/* Snake X – slim pre-play instructions and a board that leaves room for steering. */
+#play[data-game=snake] #c{max-height:min(43dvh,420px);border:2px solid #889b6d}
+#play[data-game=snake] #controls{margin-top:6px}
+#play[data-game=snake] #controls button{background:#446b4a;border:1px solid #79916a;color:#fff5dc;font-size:20px;line-height:1;padding:8px}
+#play[data-game=snake] #controls button:active{background:#71925c}
+#play[data-game=snake] .stage25{background:#29392d}
+#play[data-game=snake] .how-to25{padding:4px 9px}
+#play[data-game=snake] .how-to25 p{margin:0 0 5px;font-size:12px}
+#play[data-game=snake] #metrics span:first-child{background:#496f4f;color:#ffefd0;font-weight:700}
+@media(max-width:600px){
+ #play[data-game=snake] #c{max-height:min(40dvh,390px)}
+ #play[data-game=snake] #controls.dpad{grid-template-columns:repeat(3,62px);grid-template-rows:repeat(2,48px)}
+}
